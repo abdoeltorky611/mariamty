@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:17:27 (Africa/Cairo) | footer: kiss line + swipe photo row + caption | bg bed v2 | star top-right -->
+<!-- build: 2026-12-31 17:20:48 (Africa/Cairo) | footer kiss line auto-fit one line | photo row ready | bg bed v2 | star top-right -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:17:27">
+<meta name="build" content="2026-12-31 17:20:48">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -403,8 +403,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 /* ---------- footer ---------- */
 .foot{padding:16vh var(--pad) calc(env(safe-area-inset-bottom,0px) + 12vh);gap:10px;text-align:center;min-height:100vh;min-height:100svh}
 .foot{gap:clamp(14px,3.4vw,22px)}
-.foot .foot-kiss{font-family:var(--f-disp);font-size:clamp(26px,7.4vw,34px);line-height:1.55;color:#fff1d6;
-  max-width:16ch;margin:0;text-wrap:balance;
+.foot .foot-kiss{font-family:var(--f-disp);font-size:clamp(26px,7.4vw,34px);line-height:1.45;color:#fff1d6;
+  width:100%;max-width:100%;margin:0;font-weight:700;white-space:nowrap;
   text-shadow:0 0 28px rgba(242,220,174,.55),0 0 64px rgba(216,178,122,.28)}
 .foot .foot-photos{display:flex;align-items:center;gap:clamp(10px,3vw,16px);width:100%;max-width:100%;
   overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
@@ -651,6 +651,28 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   /* =========================================================
      1) كل النصوص بتتكتب هنا من CONFIG (فوق في أول الملف)
      ========================================================= */
+  function fitFooterKiss() {
+    var el = $('#footKiss');
+    if (!el) return;
+    var host = el.parentElement;
+    if (!host) return;
+    var cs = getComputedStyle(host);
+    var avail = host.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (!avail || avail < 40) return;
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;font-size:100px;font-weight:700;font-family:' + getComputedStyle(el).fontFamily;
+    probe.textContent = el.textContent;
+    document.body.appendChild(probe);
+    var w100 = probe.getBoundingClientRect().width;
+    document.body.removeChild(probe);
+    if (!w100) return;
+    var size = Math.floor(((avail * 0.97) * 100 / w100) * 2) / 2;   // بنص بكسل
+    if (size > 31) size = 31;
+    if (size < 16) { size = 16; el.style.whiteSpace = 'normal'; }
+    else { el.style.whiteSpace = 'nowrap'; }
+    el.style.fontSize = size + 'px';
+  }
+
   function fillText() {
     document.title = CONFIG.name;
 
@@ -679,6 +701,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (fk) fk.textContent = CONFIG.footerKiss;
     var fl = $('#footLine');
     if (fl) fl.textContent = CONFIG.footerLine;
+    fitFooterKiss();
     var fp = $('#footPhotos');
     if (fp) {
       fp.innerHTML = '';
@@ -1591,12 +1614,14 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     buildLetter();
     buildSky();
     resize();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFooterKiss);
 
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         resize();
         renderSky(skyProgress());
+        fitFooterKiss();
       }, 220);
     });
 
