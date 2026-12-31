@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:36:42 (Africa/Cairo) | autoplay bg, gapless song1->song2, stop after message 1, moon=song3, messages 1-4, star disc -->
+<!-- build: 2026-12-31 16:42:15 (Africa/Cairo) | no mute button, music on unlock, gapless playlist, star CTA footer, bigger hero, messages 1-4 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:36:42">
+<meta name="build" content="2026-12-31 16:42:15">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -126,6 +126,7 @@ const CONFIG = {
   musicMissing: 'ملف الأغنية لسه مش مرفوع', // رسالة لو الملف مش موجود
 
   /* ── آخر الصفحة ───────────────────────────────────────────────────────── */
+  starCta: 'دوس على النجمة اللى بتلمع جوا الدايرة', // السطر اللي تحت النجمة في آخر الصفحة
   footerLine: 'اتعملت بحب، مخصوص ليكي',
   footerNote: 'مريومتى · 2027',
 };
@@ -226,15 +227,15 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .hero-inner{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .date-line{
   font-family:var(--f-latin);font-weight:400;direction:ltr;
-  font-size:clamp(38px,12.6vw,60px);letter-spacing:.035em;color:#f9f0e0;
+  font-size:clamp(46px,15.2vw,74px);letter-spacing:.035em;color:#f9f0e0;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:'lnum' 1,'tnum' 1;
   text-shadow:0 0 46px rgba(242,220,174,.32),0 0 90px rgba(216,178,122,.16);
   line-height:1.2;
 }
 .date-sub{
-  font-family:var(--f-disp);font-size:clamp(14.5px,4.15vw,18px);color:#f0e3cd;
+  font-family:var(--f-disp);font-size:clamp(16.5px,4.85vw,21px);color:#f0e3cd;
   margin-top:10px;line-height:1.8;letter-spacing:.01em;text-shadow:0 0 26px rgba(216,178,122,.25);
-  white-space:pre-line;max-width:35ch;margin-inline:auto;text-wrap:balance;
+  white-space:pre-line;max-width:33ch;margin-inline:auto;text-wrap:balance;
 }
 .cue{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:50%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.55;transition:opacity .6s}
@@ -389,7 +390,25 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
 /* ---------- footer ---------- */
 .foot{padding:16vh var(--pad) calc(env(safe-area-inset-bottom,0px) + 12vh);gap:10px;text-align:center}
-.foot .mark{width:34px;height:34px;color:rgba(216,178,122,.5)}
+.foot .star-cta{width:clamp(82px,22vw,96px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  position:relative;cursor:pointer;color:#fff6e2;
+  border:1px solid rgba(242,220,174,.62);
+  background:radial-gradient(circle at 50% 45%,rgba(58,34,14,.92),rgba(12,7,5,.78) 70%);
+  box-shadow:0 0 0 1px rgba(242,220,174,.12),0 10px 30px rgba(0,0,0,.55),0 0 26px rgba(242,220,174,.35);
+  animation:ctaPulse 2.8s ease-in-out infinite;transition:transform .22s}
+.foot .star-cta:active{transform:scale(.94)}
+.foot .star-cta svg{width:44%;height:44%;
+  filter:drop-shadow(0 0 5px rgba(255,246,226,.95)) drop-shadow(0 0 16px rgba(242,220,174,.8));
+  animation:ctaTwinkle 2.8s ease-in-out infinite}
+.foot .star-cta::after{content:'';position:absolute;inset:-9px;border-radius:50%;
+  border:1px solid rgba(242,220,174,.18);pointer-events:none}
+@keyframes ctaPulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(242,220,174,.12),0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(242,220,174,.35)}
+  50%{box-shadow:0 0 0 1px rgba(242,220,174,.22),0 10px 30px rgba(0,0,0,.55),0 0 44px rgba(242,220,174,.9)}
+}
+@keyframes ctaTwinkle{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.16);opacity:1}}
+.foot .star-hint{font-family:var(--f-disp);font-size:clamp(13.5px,4vw,16.5px);color:#e8d9c2;
+  margin:2px 0 6px;line-height:1.8;text-shadow:0 2px 14px rgba(4,2,6,.9)}
 .extra{margin-top:20px;padding:11px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;
   border:1px solid rgba(216,178,122,.38);color:var(--gold2);font-family:var(--f-disp);font-size:15px;
   background:rgba(216,178,122,.055);transition:border-color .3s,box-shadow .3s,transform .15s}
@@ -460,15 +479,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
-
-<button class="sound" id="sound" aria-label="الصوت" aria-pressed="true">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>
-    <path class="w1" d="M15.6 8.9a4.4 4.4 0 0 1 0 6.2"/>
-    <path class="w2" d="M18.1 6.4a7.9 7.9 0 0 1 0 11.2"/>
-    <path class="slash" d="M4.6 4.6l14.8 14.8"/>
-  </svg>
-</button>
 
 <main id="page">
 
@@ -573,8 +583,10 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   <!-- 6. آخر الصفحة -->
   <section class="foot">
-    <svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l1.5 6.1 6.1 1.5-6.1 1.5L12 17.8l-1.5-6.1L4.4 10.2l6.1-1.5z"/></svg>
-    <button class="extra" id="extraBtn" hidden aria-label="تشغيل"></button>
+    <button class="star-cta" id="starCta" type="button" aria-label="النجمة">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.4c1 7.1 4.9 11 12 12-7.1 1-11 4.9-12 12-1-7.1-4.9-11-12-12 7.1-1 11-4.9 12-12z"/></svg>
+    </button>
+    <p class="star-hint" id="starHint"></p>
     <small id="footLine"></small>
     <small id="footNote" style="opacity:.6"></small>
   </section>
@@ -637,6 +649,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     $('#songTitle').textContent = CONFIG.songTitle;
     $('#songName').textContent = CONFIG.songName;
     $('#songNote').textContent = CONFIG.songNote;
+    $('#starHint').textContent = CONFIG.starCta;
     $('#footLine').textContent = CONFIG.footerLine;
     $('#footNote').textContent = CONFIG.footerNote;
 
@@ -975,6 +988,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   function unlock() {
     if (unlocked) return;
     unlocked = true;
+    if (typeof window.__bgKick === 'function') { try { window.__bgKick(); } catch (e) {} }
     chime();
     $('#flash').classList.add('go');
     $('#spark').classList.add('go');
@@ -1354,26 +1368,16 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   }
 
   function setupBg() {
-    var btn = $('#sound');
     bgAudio.src = CONFIG.bgMusic;
     if (bgAudio2 && CONFIG.bgMusic2) {
       bgAudio2.src = CONFIG.bgMusic2;
       try { bgAudio2.load(); } catch (e) {}   // تسخين الأغنية التانية من الأول
     }
     bgLetterEl = document.querySelector('.letter');
-    btn.classList.add('off');
-    btn.setAttribute('aria-pressed', 'false');
 
     bgPlayers.forEach(function (el) {
       if (!el) return;
-      el.addEventListener('play', function () {
-        btn.classList.remove('off');
-        btn.setAttribute('aria-pressed', 'true');
-        solo(el);
-      });
-      el.addEventListener('pause', function () {
-        if (!bgAnyPlaying()) { btn.classList.add('off'); btn.setAttribute('aria-pressed', 'false'); }
-      });
+      el.addEventListener('play', function () { solo(el); });
     });
 
     // انتقال من غير أي سكوت: التانية محمّلة وجاهزة، بتشتغل في نفس لحظة ما الأولى تخلص
@@ -1420,22 +1424,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       document.addEventListener('keydown', fire, true);
     }
 
-    btn.addEventListener('click', function () {
-      if (bgAnyPlaying()) {
-        bgUserPaused = true; bgAutoStopped = false; bgManual = true;
-        bgStopAll(false);
-        return;
-      }
-      bgUserPaused = false;
-      if (bgAutoStopped) { bgAutoStopped = false; bgIdx = 0; try { bgAudio.currentTime = 0; } catch (e) {} }
-      bgManual = bgIsPast();
-      if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
-      try { bgCur().volume = 1; } catch (e) {}
-      var pr = bgCur().play();
-      if (pr && pr.catch) pr.catch(function () { btn.classList.add('off'); });
-    });
-
     bgStartSoft();
+    window.__bgKick = bgStartSoft;
   }
 
   function setupExtra() {
@@ -1458,6 +1448,24 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     extraAudio.addEventListener('play', function () { btn.classList.add('playing'); solo(extraAudio); });
     extraAudio.addEventListener('pause', function () { btn.classList.remove('playing'); });
     extraAudio.addEventListener('ended', function () { btn.classList.remove('playing'); });
+  }
+
+
+  /* =========================================================
+     12) النجمة اللي في آخر الصفحة: بتفتح اللي بعدها
+     ========================================================= */
+  function setupStarCta() {
+    var btn = $('#starCta');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var secs = [].slice.call(document.querySelectorAll('section'));
+      var i = secs.indexOf(btn.closest('section'));
+      var next = secs[i + 1];
+      if (!next) next = document.querySelector('.letter');
+      if (!next) return;
+      try { next.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) { window.scrollTo(0, next.offsetTop); }
+    });
   }
 
   /* =========================================================
@@ -1523,7 +1531,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     requestAnimationFrame(frame);
     setupAudio();
     setupBg();
-    setupExtra();
+    setupStarCta();
     setupDisc();
     renderSky(0);
     startCounter();
