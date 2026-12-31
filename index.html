@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:29:10 (Africa/Cairo) | lock7 sliding, since 2026-08-25, moon=song3 preload, bg playlist song1+song2, scrim, messages 1-4, star disc -->
+<!-- build: 2026-12-31 16:35:08 (Africa/Cairo) | autoplay bg + first-gesture start, playlist song1+song2, stop after message 1, moon=song3, messages 1-4, star disc -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:29:10">
+<meta name="build" content="2026-12-31 16:35:08">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -1330,7 +1330,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
         if (!bgAutoStopped) return;
         try { bgAudio.pause(); bgAudio.currentTime = 0; bgSet(0); } catch (e) {}
       });
-    } else if (!past && bgAutoStopped) {
+    } else if (!past && bgAutoStopped && !bgUserPaused) {
       bgAutoStopped = false;
       try { bgSet(0); bgAudio.currentTime = 0; bgAudio.volume = 0; } catch (e) {}
       var pr = bgAudio.play();
@@ -1370,6 +1370,33 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       btn.setAttribute('aria-pressed', 'false');
     });
 
+    // بنحاول نشغّلها أول ما الصفحة تفتح، ولو المتصفح رفض نمسك أول لمسة/دوسة
+    var gestureBound = false;
+    function bgStartSoft() {
+      if (bgUserPaused || !bgAudio.paused) return;
+      try { bgAudio.volume = 1; } catch (e) {}
+      var pr0 = bgAudio.play();
+      if (pr0 && pr0.catch) pr0.catch(function () { bgWaitGesture(); });
+    }
+    function bgWaitGesture() {
+      if (gestureBound || bgUserPaused) return;
+      gestureBound = true;
+      var fire = function (ev) {
+        if (ev && ev.target && ev.target.closest && ev.target.closest('#sound')) return;
+        document.removeEventListener('pointerdown', fire, true);
+        document.removeEventListener('touchstart', fire, true);
+        document.removeEventListener('keydown', fire, true);
+        gestureBound = false;
+        if (bgUserPaused || bgAutoStopped) return;
+        try { bgAudio.volume = 1; } catch (e) {}
+        var pr = bgAudio.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      };
+      document.addEventListener('pointerdown', fire, true);
+      document.addEventListener('touchstart', fire, true);
+      document.addEventListener('keydown', fire, true);
+    }
+
     btn.addEventListener('click', function () {
       if (!bgAudio.paused) {
         bgUserPaused = true; bgAutoStopped = false; bgManual = true;
@@ -1384,6 +1411,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       var pr = bgAudio.play();
       if (pr && pr.catch) pr.catch(function () { btn.classList.add('off'); });
     });
+
+    bgStartSoft();
   }
 
   function setupExtra() {
