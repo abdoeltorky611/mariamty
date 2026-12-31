@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 18:04:02 (Africa/Cairo) | bed resumes at its own position -->
+<!-- build: 2026-12-31 18:11:37 (Africa/Cairo) | star inside the constellation section | zero programmatic scroll -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 18:04:02">
+<meta name="build" content="2026-12-31 18:11:37">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -173,6 +173,7 @@ const CONFIG = {
      خلاص، مفيش حاجة تحتاج تعدّلها تحت السطر ده.
      ═══════════════════════════════════════════════════════════════════════════ -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23050308'/%3E%3Cpath d='M12 3l2.5 5.3 5.8.8-4.2 4 1 5.7L12 16l-5.1 2.8 1-5.7-4.2-4 5.8-.8z' fill='%23f2dcae'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#07050a">
 <meta name="description" content="سنة جديدة سعيدة">
 <meta name="robots" content="noindex">
@@ -359,16 +360,17 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   max-width:24ch;min-height:3.8em;display:flex;align-items:center;justify-content:center;
   transition:opacity .45s ease,transform .45s ease;padding:0 4px}
 .caption.swap{opacity:0;transform:translateY(8px)}
-.disc{position:fixed;right:12px;left:auto;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;
-  width:clamp(50px,13.5vw,58px);aspect-ratio:1;border-radius:50%;
-  display:grid;place-items:center;z-index:40;opacity:1;
+.stars .star-row{width:100%;display:flex;direction:ltr;justify-content:flex-end;align-items:center;
+  padding-inline-end:clamp(2px,1.6vw,10px);margin:0}
+.disc{position:relative;flex:0 0 auto;margin:0;
+  width:clamp(44px,12vw,54px);aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;z-index:3;opacity:1;
   background:radial-gradient(circle at 34% 28%,#4a2f16,#241407 62%,#120a04);
   border:1px solid rgba(242,220,174,.65);
   box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(242,220,174,.5);
   transition:transform .25s,opacity .45s ease,visibility .45s;
   animation:discPulse 2.6s ease-in-out infinite}
 .disc:active{transform:scale(.92)}
-.disc.hide{opacity:0;visibility:hidden;pointer-events:none}
 .disc::before{content:'';position:absolute;inset:-16px;border-radius:50%;z-index:-1;pointer-events:none;
   background:radial-gradient(circle,rgba(6,4,8,.8) 0%,rgba(6,4,8,.45) 46%,rgba(6,4,8,0) 72%)}
 .disc svg{width:66%;height:66%;color:#fff4da;
@@ -608,6 +610,11 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   <section class="stars" id="stars">
     <div class="sticky">
       <h2 class="sec-title" id="starsTitle"></h2>
+      <div class="star-row">
+        <button class="disc" id="disc" aria-label="النجمة">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l2.95 6.2 6.75.92-4.9 4.72 1.2 6.72L12 17.6l-6 3.16 1.2-6.72-4.9-4.72 6.75-.92z"/></svg>
+        </button>
+      </div>
       <p class="sec-sub" id="starsHint"></p>
       <div class="sky" id="sky">
         <div class="halo"></div>
@@ -662,10 +669,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     <p class="foot-line" id="footLine"></p>
     <div class="foot-note" id="footNote"></div>
   </section>
-
-  <button class="disc" id="disc" aria-label="كمّلي">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l2.95 6.2 6.75.92-4.9 4.72 1.2 6.72L12 17.6l-6 3.16 1.2-6.72-4.9-4.72 6.75-.92z"/></svg>
-        </button>
 
 </main>
 
@@ -754,7 +757,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       durTimer = null;
       tracks.forEach(function (t) {
         var copy = t.track.scrollWidth / 2;                       // عرض نسخة واحدة من الصف
-        if (!copy || copy < 40) return;
+        if (!copy || copy < 200) return;
         t.track.style.setProperty('--dur', Math.max(14, copy / t.speed).toFixed(1) + 's');
       });
     }
@@ -783,10 +786,14 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     window.addEventListener('resize', scheduleDur);
 
     var foot = host.closest ? host.closest('.foot') : host.parentElement;
+    var started = false;
     function start() {
-      if (foot) foot.classList.add('mqgo');
       $$('img[loading="lazy"]', host).forEach(function (im) { im.loading = 'eager'; });
       scheduleDur();
+      if (started) return;
+      started = true;
+      // بنستنى الصور تتحمّل الأول عشان السرعة تتحسب صح من أول لحظة (مفيش نقلة سرعة)
+      setTimeout(function () { if (foot) foot.classList.add('mqgo'); }, 700);
     }
     if ('IntersectionObserver' in window && foot) {
       new IntersectionObserver(function (es) {
@@ -1515,7 +1522,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     });
     audio.addEventListener('play', function () {
       setPlaying(true); solo(audio);
-      if (typeof window.__goToPhotos === 'function') { try { window.__goToPhotos(); } catch (e) {} }
     });
     audio.addEventListener('pause', function () { setPlaying(false); });
     audio.addEventListener('error', function () { if (!hasAudio) return; markMissing(); });
@@ -1718,110 +1724,26 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
 
   /* =========================================================
-     12) النجمة اللي بتكمّل: كل دوسة توّدي للي بعده لحد آخر الصفحة
+     12) النجمة اللي جوه سكشن النجوم: كل دوسة بتكمّل رسم القلب خطوة
+     (مفيش أى سكرول بيتحرك لوحده — الصفحة بتفضل مكانها)
      ========================================================= */
-  var pendingTarget = -1, pendingAt = 0;
+  var tapSteps = 0;
 
-  function scrollToY(y) {
-    pendingTarget = Math.round(y); pendingAt = Date.now();
-    try { window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' }); }
-    catch (e) { window.scrollTo(0, y); }
-  }
+  function skySteps() { return Math.max(1, (CONFIG.starsLines || []).length); }
 
-  function starStops() {
-    var vh = window.innerHeight;
-    var maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight) - vh);
-    var out = [];
-    function add(y) {
-      y = Math.round(Math.max(0, Math.min(y, maxY)));
-      if (!out.length || y - out[out.length - 1] > 40) out.push(y);
-    }
-    function centerOf(el, pad) {
-      var r = el.getBoundingClientRect();
-      return r.top + window.scrollY - Math.max(pad, (vh - el.offsetHeight) / 2);
-    }
-    var dial = document.querySelector('.since .dial');
-    if (dial) add(centerOf(dial, 60));
-    [].forEach.call(document.querySelectorAll('.letter'), function (sec) {
-      if (sec.hidden || sec.offsetParent === null) return;   // سكشن مقفول مش بياخد خطوة
-      var el = sec.querySelector('.sec-title') || sec.querySelector('.card') || sec;
-      var r = el.getBoundingClientRect();
-      add(r.top + window.scrollY - 80);   // الرسالة تبدأ تحت النجمة من غير ما تغطيها
-    });
-    var stars = $('#stars');
-    if (stars) {
-      var total = Math.max(1, stars.offsetHeight - vh);
-      var steps = Math.max(1, (CONFIG.starsLines || []).length);
-      for (var i = 1; i <= steps; i++) add(stars.offsetTop + (i / steps) * total);
-    }
-    var song = $('#song');
-    if (song) add(centerOf(song, 24));
-    var closing = document.querySelector('#closing');
-    if (closing && !closing.hidden) add(closing.getBoundingClientRect().top + window.scrollY - 90);
-    var foot = document.querySelector('.foot');
-    if (foot) add(foot.getBoundingClientRect().top + window.scrollY - 24);
-    return out;
+  // الرسم بيتحرك بالسكرول، وكل دوسة على النجمة بتزوّد خطوة فوق اللي وصله
+  function skyP() {
+    return Math.min(1, skyProgress() + tapSteps / skySteps());
   }
-
-  // بتوّدي للخطوة اللي بعد المكان الحالي، وبترجع false لو مفيش حاجة بعد كده
-  function goNext() {
-    var stops = starStops();
-    var from = window.scrollY;
-    if (pendingTarget > from && Date.now() - pendingAt < 900) from = pendingTarget - 2;
-    for (var i = 0; i < stops.length; i++) {
-      if (stops[i] > from + 12) { scrollToY(stops[i]); beep(900, 0.08, 0.03); return true; }
-    }
-    return false;
-  }
-
-  // لما أغنية القمر تشتغل، الصفحة تنزل لوحدها على الصور اللي تحت
-  function goToPhotos() {
-    var fp = document.querySelector('#footPhotos');
-    var foot = document.querySelector('.foot');
-    var el = fp || foot;
-    if (!el || el.hidden) return;
-    var target = el.getBoundingClientRect().top + window.scrollY - 96;
-    var maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight);
-    target = Math.max(0, Math.min(target, maxY));
-    if (target <= (window.scrollY || 0) + 8) return;   // بننزل بس، عمرنا ما بنطلع لفوق
-    scrollToY(target);
-  }
-  window.__goToPhotos = goToPhotos;
 
   function setupStar() {
-    // أى سحب أو لمسة من الإيد بتلغى أى هدف سكرول قديم — عشان السكرول اليدوى مايتخطفش أبداً
-    ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) {
-      window.addEventListener(ev, function (e) {
-        var t = e.target;
-        if (t && t.closest && t.closest('#disc, #starCta')) return;
-        pendingTarget = -1;
-      }, { passive: true });
-    });
-
     var disc = $('#disc');
-    var footBtn = $('#starCta');
-    // النجمة بتوّدى لقدام بس. لو مفيش خطوة بعد كده (آخر الصفحة) مش بترجع لفوق خالص —
-    // الرجوع لفوق بيحصل بس لما هو يسحب بإيده
-    function tap() {
-      var foot = document.querySelector('.foot');
-      if (foot) {
-        var fr = foot.getBoundingClientRect();
-        if (fr.top < window.innerHeight - 80) return;   // إحنا خلاص فى آخر الصفحة
-      }
-      goNext();
-    }
-    if (disc) disc.addEventListener('click', tap);
-    if (footBtn) footBtn.addEventListener('click', tap);
-
-    var foot = document.querySelector('.foot');
-    if (disc && foot && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          // بتختفى أول ما الفوتر يبان خالص (بدل 0.22) عشان ما تتلمسش وهى بتختفى
-          disc.classList.toggle('hide', e.isIntersecting && e.intersectionRatio > 0.05);
-        });
-      }, { threshold: [0, 0.05, 0.22, 0.5] }).observe(foot);
-    }
+    if (!disc) return;
+    disc.addEventListener('click', function () {
+      if (tapSteps < skySteps()) tapSteps++;
+      renderSky(skyP());
+      beep(900, 0.08, 0.03);
+    });
   }
 
   /* =========================================================
@@ -1834,10 +1756,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     scrollTicking = true;
     requestAnimationFrame(function () {
       scrollTicking = false;
-      renderSky(skyProgress());
+      renderSky(skyP());
       if (typeof window.__bgScroll === 'function') window.__bgScroll();
-      if (pendingTarget > 0 && Math.abs(window.scrollY - pendingTarget) < 6) pendingTarget = -1;
-      if (pendingTarget > 0 && Date.now() - pendingAt > 1500) pendingTarget = -1;
     });
   }
 
