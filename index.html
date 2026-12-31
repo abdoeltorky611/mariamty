@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 19:47:41 (Africa/Cairo) | og-2 (added line) | lighter page (canvas 1.5x, preload none, no layer hint) | jump guard + reload restore | heart empty+intro | song name | playlist | glide -->
+<!-- build: 2026-12-31 19:49:58 (Africa/Cairo) | footer spacing + glow behind closing card | og-2 | lighter page + jump guard + reload restore | heart empty+intro | song name | playlist | glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 19:47:41">
+<meta name="build" content="2026-12-31 19:49:58">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -339,7 +339,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .letter2{padding-top:4vh;padding-bottom:14vh}
 .letter3{padding-top:2vh;padding-bottom:14vh}
 .letter4{padding-top:2vh;padding-bottom:16vh}
-.foot .closing{width:100%;max-width:100%}
+.foot .closing{width:100%;max-width:100%;margin-top:clamp(30px,9vw,60px)}
 .foot .closing[hidden]{display:none}
 .card{position:relative;width:100%;max-width:520px;margin:clamp(24px,6vw,38px) auto 0;
   padding:clamp(22px,6.5vw,34px) clamp(18px,5.4vw,30px);border-radius:24px;
@@ -472,8 +472,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 @keyframes mqLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @keyframes mqRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){.foot .mq-track{animation:none}}
-.foot .foot-note{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.2vw,8px);
-  width:100%;max-width:100%;margin-top:clamp(14px,4vw,24px)}
+.foot .foot-note{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.2vw,8px);margin-top:clamp(40px,12vw,78px);
+  width:100%;max-width:100%}
 .foot .foot-note p{font-family:var(--f-disp);font-weight:400;font-size:calc(clamp(11px,3.3vw,14px) * var(--ts));
   line-height:1.5;color:rgba(240,220,184,.62);margin:0;white-space:nowrap;letter-spacing:.01em;
   text-shadow:0 0 18px rgba(216,178,122,.18)}
@@ -1076,7 +1076,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       bx.save();
       bx.globalCompositeOperation = 'lighter';
       bx.globalAlpha = 0.95;
-      bx.translate(W / 2, (VH || H) * 0.66);
+      bx.translate(W / 2, (VH || H) * 0.34);   // الإضاءة بقت ورا كارت الخاتمة (الـblur) مش ورا الكلام اللى تحته
       bx.drawImage(galaxy, -gSize / 2, -gSize / 2, gSize, gSize);
       bx.restore();
     }
