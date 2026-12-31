@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 18:32:06 (Africa/Cairo) | moon static again | play -> photos | zero scroll listeners | heart drawn once, section height fixed in CSS -->
+<!-- build: 2026-12-31 18:49:22 (Africa/Cairo) | playlist reordered: 32s first, old first now second, 28s third, 48s fourth, rest after | play -> smooth glide to photos -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 18:32:06">
+<meta name="build" content="2026-12-31 18:49:22">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -115,10 +115,10 @@ const CONFIG = {
   // لو ملف مش موجود، الصفحة مش بتتكسر: الزرار بيفضل مكانه وبيحصل ولا حاجة.
 
   // موسيقى الخلفية: ملف واحد متجمّع فيه أول 20 ثانية من كل أغنية، بينهم crossfade 2 ثانية.
-  // الترتيب: 8 أغاني (زي ما وصلوا) ثم song1 ثم song2 في الآخر — وبيشتغل لوب من غير أي وقفة.
+  // الترتيب: معاك يا حبيبي (32ث) → اجمل اغنيه → واجيب قلبين (28ث) → بتكون معايا (48ث) → الباقى → song1 → song2 — وبيشتغل لوب من غير أي وقفة.
   // لو عايز تغيّر أي أغنية، استبدل music/bed.mp3 بملف تاني بنفس الاسم.
   bgTracks: [
-    'music/bed.mp3?v=2',   // الملف ده بيتغير؟ غيّر الرقم عشان المتصفح ما يجيبش النسخة القديمة
+    'music/bed.mp3?v=3',   // الملف ده بيتغير؟ غيّر الرقم عشان المتصفح ما يجيبش النسخة القديمة
   ],
   bgStartDelay: 1,    // كام ثانية بعد ما الباسورد يتكتب والموسيقى تبدأ (ثانية)
   bgFadeSeconds: 4,   // مدة طلوع الموسيقى من غير صوت لحد الفل (ثانية) — 0 يعنى من غير fade
@@ -1519,16 +1519,34 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     audio.addEventListener('pause', function () { setPlaying(false); });
     audio.addEventListener('error', function () { if (!hasAudio) return; markMissing(); });
 
-    // زرار التشغيل: بينزّل لصور الفوتر مرة واحدة، لتحت بس، قفزة واحدة من غير smooth
+    // زرار التشغيل: بينزّل لصور الفوتر بسلاسة (حركة واحدة مريحة)، لتحت بس، وبتتوقف لو لمس الشاشة
+    var glideRaf = 0;
+    function stopGlide() {
+      if (glideRaf) { cancelAnimationFrame(glideRaf); glideRaf = 0; }
+    }
     function goToPhotos() {
       var el = $('#footPhotos') || document.querySelector('.foot');
       if (!el) return;
-      var top = (window.pageYOffset || document.documentElement.scrollTop || 0);
-      var dest = Math.round(el.getBoundingClientRect().top + top - 10);
-      if (dest <= top + 40) return;                 // مش بنطلع لفوق أبداً
-      try { window.scrollTo({ top: dest, left: 0, behavior: 'auto' }); }
-      catch (e) { window.scrollTo(0, dest); }
+      var start = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var dest = Math.round(el.getBoundingClientRect().top + start - 10);
+      if (dest <= start + 40) return;                 // مش بنطلع لفوق أبداً
+      var dist = dest - start;
+      var dur = Math.min(1200, Math.max(600, Math.abs(dist) * 0.6));
+      var t0 = 0;
+      stopGlide();
+      function step(ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // easeInOutQuad
+        window.scrollTo(0, Math.round(start + dist * e));
+        glideRaf = p < 1 ? requestAnimationFrame(step) : 0;
+      }
+      glideRaf = requestAnimationFrame(step);
     }
+    // أى لمسة أو سكرول من إيده بيوقف الحركة فوراً
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, stopGlide, { passive: true });
+    });
 
     var toggle = function () {
       if (!hasAudio) return;
