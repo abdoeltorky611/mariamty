@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 18:11:37 (Africa/Cairo) | star inside the constellation section | zero programmatic scroll -->
+<!-- build: 2026-12-31 18:19:18 (Africa/Cairo) | constellation static one-screen tap-only | +2 more type steps | music 1s | moon spins -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 18:11:37">
+<meta name="build" content="2026-12-31 18:19:18">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -120,7 +120,7 @@ const CONFIG = {
   bgTracks: [
     'music/bed.mp3?v=2',   // الملف ده بيتغير؟ غيّر الرقم عشان المتصفح ما يجيبش النسخة القديمة
   ],
-  bgStartDelay: 0.5,  // كام ثانية بعد ما الباسورد يتكتب والموسيقى تبدأ (ثانية)
+  bgStartDelay: 1,    // كام ثانية بعد ما الباسورد يتكتب والموسيقى تبدأ (ثانية)
   bgFadeSeconds: 4,   // مدة طلوع الموسيقى من غير صوت لحد الفل (ثانية) — 0 يعنى من غير fade
   musicPath: 'music/song3.m4a', // أغنية سكشن القمر (الأغنية الطويلة)
   extraMusic: 'music/song2.mp3',// الأغنية التالتة (بتشتغل لما حد يدوس على الزرار)
@@ -182,7 +182,7 @@ const CONFIG = {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500&family=Cormorant+Garamond:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ts:1.26;
+:root{--ts:1.5876;
   --ink:#07050a;
   --gold:#d8b27a;
   --gold2:#f2dcae;
@@ -198,8 +198,8 @@ const CONFIG = {
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-html{background:var(--ink);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
+html{background:var(--ink);-webkit-text-size-adjust:100%;overflow-anchor:none}
+body{overflow-anchor:none;
   background:var(--ink);color:var(--text);font-family:var(--f-ui);font-weight:300;
   overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
@@ -339,8 +339,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .card p.sig{color:var(--gold2);font-size:calc(clamp(17px,4.8vw,21px) * var(--ts))}
 
 /* ---------- constellation ---------- */
-.stars{height:340vh;height:340svh;padding:0;display:block}
-.stars .sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;
+.stars{padding:clamp(30px,8vh,64px) 0;display:block}
+.stars .sticky{position:relative;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:clamp(6px,2vw,14px);padding:0 var(--pad)}
 .sky{position:relative;width:min(86vw,352px);aspect-ratio:1;flex:0 0 auto;margin-top:clamp(4px,2vw,14px)}
 .sky svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -411,7 +411,14 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 @keyframes spin{to{transform:rotate(360deg)}}
 .vinyl .moon{position:absolute;inset:21%;border-radius:50%;overflow:hidden;
   box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 30px rgba(0,0,0,.55),0 6px 22px rgba(0,0,0,.55)}
-.vinyl .moon img{width:100%;height:100%;object-fit:cover;transform:scale(1.06)}
+.vinyl .moon img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);
+  animation:moonSpin 44s linear infinite;animation-play-state:paused;will-change:transform;backface-visibility:hidden}
+@keyframes moonSpin{from{transform:scale(1.06) rotate(0deg)}to{transform:scale(1.06) rotate(360deg)}}
+.vinyl.playing .moon img{animation-play-state:running}
+.vinyl::after{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(255,255,255,.34),rgba(255,255,255,0) 16%,rgba(255,255,255,0) 50%,rgba(255,255,255,.16) 66%,rgba(255,255,255,0) 84%,rgba(255,255,255,.34));
+  animation:spin 16s linear infinite;animation-play-state:paused;will-change:transform;mix-blend-mode:screen;opacity:.55}
+.vinyl.playing::after{animation-play-state:running}
 .orbit{position:absolute;inset:-9px;border-radius:50%;transform:rotate(calc(var(--p,0) * 360deg));
   transition:transform .25s linear;pointer-events:none}
 .orbit .dot{position:absolute;top:-2px;left:50%;width:8px;height:8px;border-radius:50%;
@@ -736,10 +743,10 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   }
 
   function fitFooterKiss() {
-    fitOneLine($('#footKiss'), 39, 20);
+    fitOneLine($('#footKiss'), 49, 22);
     fitFootNote();
     var hint = $('#starsHint');
-    if (hint) fitOneLine(hint, parseFloat(getComputedStyle(hint).fontSize) || 21, 14.5);
+    if (hint) fitOneLine(hint, parseFloat(getComputedStyle(hint).fontSize) || 26, 16);
   }
 
   /* صور الفوتر: صفين بيتحركوا لوحدهم فى اتجاهين متعاكسين، واللفة ملهاش قطع */
@@ -1073,6 +1080,14 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     makeGalaxy();
     drawBg();
     bgParallax();
+
+    // سكشن النجوم بارتفاع ثابت بالبكسل — مش بيتغير مع السكرول ولا مع شريط المتصفح
+    var starsSec = document.querySelector('#stars');
+    if (starsSec) {
+      starsSec.style.height = Math.round(VH) + 'px';
+      var sticky = starsSec.querySelector('.sticky');
+      if (sticky) sticky.style.height = Math.round(VH) + 'px';
+    }
   }
 
   // مفيش لوب رسم للخلفية خلاص: بتترسم عند التحميل وعند أى تغيير مقاس حقيقى بس
@@ -1731,9 +1746,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   function skySteps() { return Math.max(1, (CONFIG.starsLines || []).length); }
 
-  // الرسم بيتحرك بالسكرول، وكل دوسة على النجمة بتزوّد خطوة فوق اللي وصله
+  // القلب بيتحرك بالدوس على النجمة بس — مفيش أي ربط بالسكرول خلاص
   function skyP() {
-    return Math.min(1, skyProgress() + tapSteps / skySteps());
+    return Math.min(1, tapSteps / skySteps());
   }
 
   function setupStar() {
@@ -1756,7 +1771,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     scrollTicking = true;
     requestAnimationFrame(function () {
       scrollTicking = false;
-      renderSky(skyP());
       if (typeof window.__bgScroll === 'function') window.__bgScroll();
     });
   }
