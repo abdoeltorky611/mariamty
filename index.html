@@ -1,7 +1,9 @@
 <!doctype html>
+<!-- build: 2026-12-31 16:16:45 (Africa/Cairo) | 7-digit lock, sliding entry -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="2026-12-31 16:16:45">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -17,7 +19,7 @@ const CONFIG = {
   /* ── قفل الدخول ───────────────────────────────────────────────────────── */
   code: '2162005',            // الكود اللي بيفتح الموقع (أي عدد أرقام — الخانات بتتظبط لوحدها)
   codeTitle: 'اكتب الرمز',    // العنوان الكبير فوق الكيبورد
-  codeHint: 'اليوم اللي بدينا فيه', // السطر الصغير تحت العنوان (التلميح)
+  codeHint: 'يوم ميلاد القمر', // السطر الصغير تحت العنوان (التلميح)
   codeError: 'الرمز مش صح، جرّبي تاني', // رسالة لو الكود غلط
 
   /* ── أول حاجة تظهر بعد القفل ──────────────────────────────────────────── */
@@ -757,7 +759,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
      5) القفل
      ========================================================= */
   var lockEl = $('#lock'), codeEl = $('#code'), padEl = $('#pad'), errEl = $('#err');
-  var entry = '', unlocked = false;
+  var entry = '', unlocked = false, busy = false; // busy مش مستخدمة في القفل خلاص
 
   function buildCode() {
     var n = CONFIG.code.length;
@@ -806,33 +808,52 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     });
   }
 
+  // لو المستخدم بدأ يدخّل أرقام وسابها، بنفضّي الخانات لوحده بعد شوية
+  var idleTimer = null;
+  function armIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      if (unlocked || busy) return;
+      if (entry.length && entry.length < CONFIG.code.length) { entry = ''; renderCode(); }
+    }, 4000);
+  }
+
   function press(d) {
-    if (entry.length >= CONFIG.code.length) return;
+    if (unlocked || busy) return;
     entry += d;
+    // بنحتفظ بآخر عدد أرقام بس، فأي 7 أرقام متتالية صح بتفتح حتى لو قبلها أرقام زيادة
+    if (entry.length > CONFIG.code.length) entry = entry.slice(-CONFIG.code.length);
+    armIdle();
     beep(760 + entry.length * 26, 0.07, 0.035);
     renderCode();
-    if (entry.length === CONFIG.code.length) setTimeout(check, 170);
+    if (entry.length === CONFIG.code.length) check();
   }
 
   function del() {
-    if (!entry.length) return;
+    if (unlocked || busy || !entry.length) return;
     entry = entry.slice(0, -1);
+    armIdle();
     beep(300, 0.06, 0.03);
     renderCode();
   }
 
+  var lastErrAt = 0;
   function check() {
-    if (entry === String(CONFIG.code)) { unlock(); return; }
-    errEl.classList.add('show');
-    lockEl.classList.add('shake');
-    beep(180, 0.22, 0.05, 'triangle');
-    if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
-    setTimeout(function () {
-      lockEl.classList.remove('shake');
-      entry = '';
-      renderCode();
-    }, 430);
-    setTimeout(function () { errEl.classList.remove('show'); }, 2300);
+    if (entry === String(CONFIG.code)) { busy = false; unlock(); return; }
+    // غلط: بنسيب آخر 6 أرقام ونكمّل عليهم، فمفيش طريق يقفل الشاشة على المستخدم
+    entry = entry.slice(1);
+    renderCode();
+    busy = false;
+    var now = Date.now();
+    if (now - lastErrAt > 2200) {
+      lastErrAt = now;
+      errEl.classList.add('show');
+      lockEl.classList.add('shake');
+      beep(180, 0.22, 0.05, 'triangle');
+      if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+      setTimeout(function () { lockEl.classList.remove('shake'); }, 430);
+      setTimeout(function () { errEl.classList.remove('show'); }, 2300);
+    }
   }
 
   function unlock() {
