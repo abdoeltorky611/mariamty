@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:20:26 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3 -->
+<!-- build: 2026-12-31 16:23:08 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3, 3-line greeting -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:20:26">
+<meta name="build" content="2026-12-31 16:23:08">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -24,7 +24,8 @@ const CONFIG = {
 
   /* ── أول حاجة تظهر بعد القفل ──────────────────────────────────────────── */
   dateText: '01 Jan 2027',    // التاريخ اللي بيتكتب بشكل كبير
-  dateGreeting: 'كل عام وأنتي بخير يا مريومتى', // السطر اللي تحت التاريخ
+  // التلات سطور اللي تحت التاريخ — كل سطر لوحده، ولو عايز تزوّد سطر زوّد \n وبعده الكلام
+  dateGreeting: 'أَحبكِ فى ختام ديسمبر وأحبكِ في بداية يناير، وأحبك حتى نهاية العمر 🥹🥰♥️\nروح قلبى وبحبك يا مريومتى 🥹😘\nوكل سنة وانت معايا وجمبى 💞',
 
   /* ── عدّاد "بدايتنا" ──────────────────────────────────────────────────── */
   sinceTitle: 'بدايتنا',      // عنوان السكشن
@@ -170,8 +171,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   line-height:1.2;
 }
 .date-sub{
-  font-family:var(--f-disp);font-size:clamp(18px,5.4vw,24px);color:#f0e3cd;
-  margin-top:6px;line-height:1.9;letter-spacing:.01em;text-shadow:0 0 26px rgba(216,178,122,.25);
+  font-family:var(--f-disp);font-size:clamp(14.5px,4.15vw,18px);color:#f0e3cd;
+  margin-top:10px;line-height:1.8;letter-spacing:.01em;text-shadow:0 0 26px rgba(216,178,122,.25);
+  white-space:pre-line;max-width:35ch;margin-inline:auto;text-wrap:balance;
 }
 .cue{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:50%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.55;transition:opacity .6s}
