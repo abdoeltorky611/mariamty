@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 18:19:18 (Africa/Cairo) | constellation static one-screen tap-only | +2 more type steps | music 1s | moon spins -->
+<!-- build: 2026-12-31 18:21:46 (Africa/Cairo) | heart complete & static, tap replays | +2 type | music 1s | moon spins -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 18:19:18">
+<meta name="build" content="2026-12-31 18:21:46">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -1429,6 +1429,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     }, REDUCED ? 0 : 240);
   }
 
+  var skySilent = true;   // أول رسم بيبقى صامت
+
   function renderSky(p) {
     var n = p * SEG;
     for (var i = 0; i < SEG; i++) {
@@ -1457,8 +1459,10 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (p >= 0.985 && !doneState) {
       doneState = true;
       sky.classList.add('done');
-      beep(1046.5, 0.7, 0.05);
-      setTimeout(function () { beep(1318.5, 0.9, 0.04); }, 130);
+      if (!skySilent) {
+        beep(1046.5, 0.7, 0.05);
+        setTimeout(function () { beep(1318.5, 0.9, 0.04); }, 130);
+      }
     } else if (p < 0.9 && doneState) {
       doneState = false;
       sky.classList.remove('done');
@@ -1742,11 +1746,12 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
      12) النجمة اللي جوه سكشن النجوم: كل دوسة بتكمّل رسم القلب خطوة
      (مفيش أى سكرول بيتحرك لوحده — الصفحة بتفضل مكانها)
      ========================================================= */
-  var tapSteps = 0;
+  // القلب مرسوم كامل من الأول (صورة ثابتة)، والدوس على النجمة بيعيد رسمه خطوة خطوة.
+  // مفيش أي ربط بالسكرول خلاص — ولا رسم ولا حركة بعد ما تعدّى السكشن.
+  var tapSteps = 8;
 
   function skySteps() { return Math.max(1, (CONFIG.starsLines || []).length); }
 
-  // القلب بيتحرك بالدوس على النجمة بس — مفيش أي ربط بالسكرول خلاص
   function skyP() {
     return Math.min(1, tapSteps / skySteps());
   }
@@ -1755,7 +1760,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     var disc = $('#disc');
     if (!disc) return;
     disc.addEventListener('click', function () {
-      if (tapSteps < skySteps()) tapSteps++;
+      skySilent = false;
+      if (tapSteps >= skySteps()) tapSteps = 0;   // كان كامل → نعيد من الأول
+      else tapSteps++;
       renderSky(skyP());
       beep(900, 0.08, 0.03);
     });
@@ -1793,7 +1800,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         resize();
-        renderSky(skyProgress());
+        renderSky(skyP());
         fitFooterKiss();
       }, 220);
     });
@@ -1811,7 +1818,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     setupBg();
     setupStar();
 
-    renderSky(0);
+    renderSky(1);
     startCounter();
 
     var saved = false;
