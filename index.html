@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:52:19 (Africa/Cairo) | music starts 0.5s after unlock, 4s fade -->
+<!-- build: 2026-12-31 17:59:09 (Africa/Cairo) | star never scrolls up, footer end stable -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:52:19">
+<meta name="build" content="2026-12-31 17:59:09">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -1722,7 +1722,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     var target = el.getBoundingClientRect().top + window.scrollY - 96;
     var maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight);
     target = Math.max(0, Math.min(target, maxY));
-    if (Math.abs(window.scrollY - target) < 48) return;
+    if (target <= (window.scrollY || 0) + 8) return;   // بننزل بس، عمرنا ما بنطلع لفوق
     scrollToY(target);
   }
   window.__goToPhotos = goToPhotos;
@@ -1739,7 +1739,16 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
     var disc = $('#disc');
     var footBtn = $('#starCta');
-    function tap() { if (!goNext()) scrollToY(0); }
+    // النجمة بتوّدى لقدام بس. لو مفيش خطوة بعد كده (آخر الصفحة) مش بترجع لفوق خالص —
+    // الرجوع لفوق بيحصل بس لما هو يسحب بإيده
+    function tap() {
+      var foot = document.querySelector('.foot');
+      if (foot) {
+        var fr = foot.getBoundingClientRect();
+        if (fr.top < window.innerHeight - 80) return;   // إحنا خلاص فى آخر الصفحة
+      }
+      goNext();
+    }
     if (disc) disc.addEventListener('click', tap);
     if (footBtn) footBtn.addEventListener('click', tap);
 
@@ -1747,9 +1756,10 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (disc && foot && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
-          disc.classList.toggle('hide', e.isIntersecting && e.intersectionRatio > 0.22);
+          // بتختفى أول ما الفوتر يبان خالص (بدل 0.22) عشان ما تتلمسش وهى بتختفى
+          disc.classList.toggle('hide', e.isIntersecting && e.intersectionRatio > 0.05);
         });
-      }, { threshold: [0, 0.22, 0.5] }).observe(foot);
+      }, { threshold: [0, 0.05, 0.22, 0.5] }).observe(foot);
     }
   }
 
