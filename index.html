@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 18:49:22 (Africa/Cairo) | playlist reordered: 32s first, old first now second, 28s third, 48s fourth, rest after | play -> smooth glide to photos -->
+<!-- build: 2026-12-31 19:33:35 (Africa/Cairo) | heart starts empty + intro line, tap fills step by step | song name one line | playlist reordered | smooth glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 18:49:22">
+<meta name="build" content="2026-12-31 19:33:35">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -98,6 +98,7 @@ const CONFIG = {
   /* ── النجوم ───────────────────────────────────────────────────────────── */
   starsTitle: 'بحبك يحياتى 🥹',  // عنوان سكشن النجوم
   starsHint: 'المس النجمة اللى بتلمع فوق ع اليمين يعسل😚♥️', // السطر الصغير تحت العنوان (بالبصمة اللى كتبها)
+  starsIntro: 'يلا نكمل القلب سوا يحبيبى 🥹💞', // أول جملة بتظهر والقلب لسه فاضي (قبل أى دوسة)
   // كل عنصر = جملة بتظهر بعد ما تنزلي شوية. عددهم حر.
   starsLines: [
     'في كل نجمة حكاية',
@@ -127,7 +128,7 @@ const CONFIG = {
   extraLabel: 'دوسي هنا',       // الكلام اللي مكتوب على زرار الأغنية التالتة ← بدّله
 
   songTitle: 'أغنية لك',      // عنوان سكشن الأغنية
-  songName: 'اسم الأغنية',    // اسم الأغنية ← بدّله
+  songName: 'كلامى لصاحبة اجمل عيون واحن قلب فى الدنيا ♥️',    // اسم الأغنية ← بدّله
   songNote: 'شغّليها والقمر يدور ليكي', // السطر تحت زرار التشغيل
   musicMissing: 'ملف الأغنية لسه مش مرفوع', // رسالة لو الملف مش موجود
 
@@ -732,11 +733,41 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     }
   }
 
+  // اسم الأغنية: سطر واحد بالظبط — بنكبره على قد عرض الشاشة، ولو مش داخل بنصغّره (مش بيلف ولا بيتقص)
+  function fitSongName() {
+    var el = $('#songName');
+    if (!el) return;
+    var host = el.parentElement;
+    if (!host) return;
+    var cs = getComputedStyle(host);
+    var padL = parseFloat(cs.paddingLeft) || 0;
+    var padR = parseFloat(cs.paddingRight) || 0;
+    var avail = host.clientWidth - 24;                 // 12px من كل ناحية
+    if (!avail || avail < 80) return;
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;font-family:' + getComputedStyle(el).fontFamily;
+    probe.style.fontSize = '100px';
+    probe.textContent = el.textContent;
+    document.body.appendChild(probe);
+    var w100 = probe.getBoundingClientRect().width;
+    document.body.removeChild(probe);
+    if (!w100) return;
+    var natural = parseFloat(getComputedStyle(el).fontSize) || 30;
+    var size = Math.floor((avail * 0.98 * 100 / w100) * 2) / 2;
+    if (size > natural) size = natural;
+    if (size < 11) size = 11;
+    el.style.whiteSpace = 'nowrap';
+    el.style.maxWidth = 'none';
+    el.style.marginInline = (-(padL - 12)) + 'px ' + (-(padR - 12)) + 'px';
+    el.style.fontSize = size + 'px';
+  }
+
   function fitFooterKiss() {
     fitOneLine($('#footKiss'), 49, 22);
     fitFootNote();
     var hint = $('#starsHint');
     if (hint) fitOneLine(hint, parseFloat(getComputedStyle(hint).fontSize) || 26, 16);
+    fitSongName();
   }
 
   /* صور الفوتر: صفين بيتحركوا لوحدهم فى اتجاهين متعاكسين، واللفة ملهاش قطع */
@@ -852,6 +883,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     $('#starsHint').textContent = CONFIG.starsHint;
     $('#songTitle').textContent = CONFIG.songTitle;
     $('#songName').textContent = CONFIG.songName;
+    fitSongName();
     $('#songNote').textContent = CONFIG.songNote;
     var fk = $('#footKiss');
     if (fk) fk.textContent = CONFIG.footerKiss;
@@ -1419,7 +1451,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
         l.style.opacity = 0;
       }
     }
-    var lit = Math.min(POINTS - 1, Math.floor(n + 0.35));
+    var lit = p <= 0.001 ? -1 : Math.min(POINTS - 1, Math.floor(n + 0.35));
     starEls.forEach(function (g, i) {
       g.classList.toggle('on', i <= lit);
       g.classList.toggle('next', i === lit + 1);
@@ -1427,7 +1459,10 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
     var lines = CONFIG.starsLines;
     var idx = Math.min(lines.length - 1, Math.floor(p * lines.length * 0.999));
-    if (idx !== capIdx) { capIdx = idx; setCaption(lines[idx]); }
+    if (p <= 0.001) {
+      // القلب لسه فاضي: أول جملة بس، وبعدها كل نقلة بجملتها
+      if (capIdx !== -2) { capIdx = -2; setCaption(CONFIG.starsIntro || lines[0] || ''); }
+    } else if (idx !== capIdx) { capIdx = idx; setCaption(lines[idx]); }
 
     var sky = $('#sky');
     if (p >= 0.985 && !doneState) {
@@ -1750,9 +1785,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
      12) النجمة اللي جوه سكشن النجوم: كل دوسة بتكمّل رسم القلب خطوة
      (مفيش أى سكرول بيتحرك لوحده — الصفحة بتفضل مكانها)
      ========================================================= */
-  // القلب مرسوم كامل من الأول (صورة ثابتة)، والدوس على النجمة بيعيد رسمه خطوة خطوة.
-  // مفيش أي ربط بالسكرول خلاص — ولا رسم ولا حركة بعد ما تعدّى السكشن.
-  var tapSteps = 8;
+  // القلب بيبدأ فاضي، وكل دوسة على النجمة بتكمّل نجمة/خطوة مع جملتها.
+  // مفيش أي ربط بالسكرول خلاص — ولا رسم ولا حركة من السكرول خالص.
+  var tapSteps = 0;
 
   function skySteps() { return Math.max(1, (CONFIG.starsLines || []).length); }
 
@@ -1816,7 +1851,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     setupBg();
     setupStar();
 
-    renderSky(1);
+    renderSky(0);
     startCounter();
 
     var saved = false;
