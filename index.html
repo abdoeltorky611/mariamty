@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:42:15 (Africa/Cairo) | no mute button, music on unlock, gapless playlist, star CTA footer, bigger hero, messages 1-4 -->
+<!-- build: 2026-12-31 16:51:47 (Africa/Cairo) | bg = music/bed.mp3 (10x20s crossfaded, 182s, loops), no mute, music on unlock, star CTA, messages 1-4 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:42:15">
+<meta name="build" content="2026-12-31 16:51:47">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -114,8 +114,12 @@ const CONFIG = {
   // مسارات الملفات: حطّ الملفات في نفس فولدر index.html واكتب اسمها هنا.
   // لو ملف مش موجود، الصفحة مش بتتكسر: الزرار بيفضل مكانه وبيحصل ولا حاجة.
 
-  bgMusic: 'music/song1.mp3',   // موسيقى الخلفية 1 (زرار الصوت فوق على الشمال)
-  bgMusic2: 'music/song2.mp3',  // موسيقى الخلفية 2 — بتشتغل لوحدها بعد ما الأولى تخلص
+  // موسيقى الخلفية: ملف واحد متجمّع فيه أول 20 ثانية من كل أغنية، بينهم crossfade 2 ثانية.
+  // الترتيب: 8 أغاني (زي ما وصلوا) ثم song1 ثم song2 في الآخر — وبيشتغل لوب من غير أي وقفة.
+  // لو عايز تغيّر أي أغنية، استبدل music/bed.mp3 بملف تاني بنفس الاسم.
+  bgTracks: [
+    'music/bed.mp3',
+  ],
   musicPath: 'music/song3.m4a', // أغنية سكشن القمر (الأغنية الطويلة)
   extraMusic: 'music/song2.mp3',// الأغنية التالتة (بتشتغل لما حد يدوس على الزرار)
   extraLabel: 'دوسي هنا',       // الكلام اللي مكتوب على زرار الأغنية التالتة ← بدّله
@@ -1305,7 +1309,11 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
      10) موسيقى الخلفية + الأغنية التالتة
      ========================================================= */
   var bgAudio = $('#bgAudio'), bgAudio2 = $('#bgAudio2'), extraAudio = $('#extraAudio');
-  var bgPlayers = [bgAudio, bgAudio2];
+  var bgSlots = [bgAudio, bgAudio2];   // عنصرين بنبدّل بينهم عشان الانتقال يبقى بدون سكوت
+  var bgList = (CONFIG.bgTracks && CONFIG.bgTracks.length ? CONFIG.bgTracks : [CONFIG.bgMusic, CONFIG.bgMusic2])
+                 .filter(function (x) { return !!x; });
+  var bgIdx = 0;                       // ترتيب الأغنية اللي شغالة دلوقتي
+  var bgWasPlaying = false;
 
   // لو أكتر من حاجة اشتغلت، نوقف التانية عشان ما يبقاش في صوتين مع بعض
   function solo(keep) {
@@ -1314,118 +1322,115 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     });
   }
 
-  var bgFadeTimer = null, bgUserPaused = false, bgAutoStopped = false, bgManual = false, bgLetterEl = null;
-  var bgList = [CONFIG.bgMusic, CONFIG.bgMusic2].filter(function (x) { return !!x; });
-  var bgIdx = 0;
-  function bgCur() { return bgPlayers[bgIdx] || bgAudio; }
-  function bgAnyPlaying() {
-    return bgPlayers.some(function (el) { return el && !el.paused; });
+  var bgCurSlot = 0;                       // العنصر اللي شغال دلوقتي (0 أو 1)
+  function bgEl() { return bgSlots[bgCurSlot]; }
+  function bgNextEl() { return bgSlots[1 - bgCurSlot]; }
+  function bgAnyPlaying() { return bgSlots.some(function (el) { return el && !el.paused; }); }
+
+  function bgLoadInto(el, idx) {
+    if (!el || !bgList.length) return;
+    var want = bgList[((idx % bgList.length) + bgList.length) % bgList.length];
+    if (el.getAttribute('data-src') !== want) {
+      el.setAttribute('data-src', want);
+      el.src = want;
+      try { el.load(); } catch (e) {}
+    } else if (el.readyState < 2) {
+      try { el.load(); } catch (e) {}
+    }
   }
 
-  function bgFadeTo(to, done) {
-    if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
-    var from = bgCur().volume, steps = 20, i = 0;
-    bgFadeTimer = setInterval(function () {
-      i++;
-      var v = from + (to - from) * (i / steps);
-      try { bgCur().volume = Math.max(0, Math.min(1, v)); } catch (e) {}
-      if (i >= steps) { clearInterval(bgFadeTimer); bgFadeTimer = null; if (done) done(); }
-    }, 50);
+  // تشغيل عن الأغنية رقم i على العنصر الحالي (للبداية أو الرجوع)
+  function bgPlayIndex(i) {
+    if (!bgList.length) return;
+    bgIdx = ((i % bgList.length) + bgList.length) % bgList.length;
+    var el = bgEl();
+    bgLoadInto(el, bgIdx);
+    try { el.currentTime = 0; el.volume = 1; } catch (e) {}
+    var pr = el.play();
+    if (pr && pr.catch) pr.catch(function () {});
+    bgLoadInto(bgNextEl(), bgIdx + 1);
   }
 
-  function bgStopAll(rewind) {
-    bgPlayers.forEach(function (el) {
+  // الانتقال للأغنية اللي بعدها على العنصر التاني (جاهز ومحمّل) — من غير أي سكوت
+  function bgAdvance() {
+    if (!bgList.length) return;
+    bgCurSlot = 1 - bgCurSlot;
+    bgIdx = (bgIdx + 1) % bgList.length;
+    var el = bgEl();
+    if (el.getAttribute('data-src') !== bgList[bgIdx]) bgLoadInto(el, bgIdx);
+    try { el.currentTime = 0; el.volume = 1; } catch (e) {}
+    var pr = el.play();
+    if (pr && pr.catch) pr.catch(function () {});
+    bgLoadInto(bgNextEl(), bgIdx + 1);
+  }
+
+  // بلاي ليست الخلفية: بتكمل على طول، أغنية ورا أغنية، من غير أي وقفة
+  function bgChain() {
+    bgSlots.forEach(function (el) {
       if (!el) return;
-      try { el.pause(); if (rewind) el.currentTime = 0; } catch (e) {}
+      el.addEventListener('ended', function () {
+        if (bgList.length === 1) { bgPlayIndex(0); return; }
+        bgAdvance();
+      });
     });
-    if (rewind) {
-      bgIdx = 0;
-      bgPlayers.forEach(function (el) { if (el) { try { el.volume = 1; } catch (e) {} } });
-    }
-  }
-
-  // موسيقى الخلفية بتقف بعد آخر سكشن الرسالة (أو ترجع لو رجع لفوق)
-  function bgIsPast() {
-    if (!bgLetterEl) return false;
-    return (window.pageYOffset + window.innerHeight * 0.35) >
-           (bgLetterEl.offsetTop + bgLetterEl.offsetHeight);
-  }
-
-  function bgScrollCheck() {
-    if (!bgLetterEl || bgManual) return;
-    var past = bgIsPast();
-    if (past && !bgAutoStopped && bgAnyPlaying()) {
-      bgAutoStopped = true;
-      bgFadeTo(0, function () { if (bgAutoStopped) bgStopAll(true); });
-    } else if (!past && bgAutoStopped && !bgUserPaused) {
-      bgAutoStopped = false;
-      bgIdx = 0;
-      try { bgAudio.currentTime = 0; bgAudio.volume = 0; } catch (e) {}
-      var pr = bgAudio.play();
-      if (pr && pr.catch) pr.catch(function () {});
-      bgFadeTo(1);
-    }
   }
 
   function setupBg() {
-    bgAudio.src = CONFIG.bgMusic;
-    if (bgAudio2 && CONFIG.bgMusic2) {
-      bgAudio2.src = CONFIG.bgMusic2;
-      try { bgAudio2.load(); } catch (e) {}   // تسخين الأغنية التانية من الأول
-    }
-    bgLetterEl = document.querySelector('.letter');
+    if (!bgList.length) return;
+    bgChain();
 
-    bgPlayers.forEach(function (el) {
-      if (!el) return;
-      el.addEventListener('play', function () { solo(el); });
-    });
-
-    // انتقال من غير أي سكوت: التانية محمّلة وجاهزة، بتشتغل في نفس لحظة ما الأولى تخلص
-    bgAudio.addEventListener('ended', function () {
-      if (bgAutoStopped || !bgAudio2 || !CONFIG.bgMusic2) return;
-      bgIdx = 1;
-      try { bgAudio2.currentTime = 0; bgAudio2.volume = 1; } catch (e) {}
-      var pr2 = bgAudio2.play();
-      if (pr2 && pr2.catch) pr2.catch(function () {});
-    });
-    // قبل آخر 10 ثواني من الأولى، نتأكد إن التانية جاهزة فعلاً
-    bgAudio.addEventListener('timeupdate', function () {
-      if (!bgAudio2 || !CONFIG.bgMusic2 || !isFinite(bgAudio.duration)) return;
-      if (bgAudio.duration - bgAudio.currentTime < 10 && bgAudio2.readyState < 2) {
-        try { bgAudio2.load(); } catch (e) {}
-      }
-    });
+    // تسخين أول أغنية + اللي بعدها
+    bgCurSlot = 0;
+    bgLoadInto(bgEl(), 0);
+    bgLoadInto(bgNextEl(), 1);
 
     // بنحاول نشغّلها أول ما الصفحة تفتح، ولو المتصفح رفض نمسك أول لمسة/دوسة
     var gestureBound = false;
     function bgStartSoft() {
-      if (bgUserPaused || bgAnyPlaying()) return;
-      bgIdx = 0;
-      try { bgAudio.volume = 1; } catch (e) {}
-      var pr0 = bgAudio.play();
-      if (pr0 && pr0.catch) pr0.catch(function () { bgWaitGesture(); });
+      if (bgAnyPlaying() || !bgList.length) return;
+      bgPlayIndex(bgIdx);
     }
     function bgWaitGesture() {
-      if (gestureBound || bgUserPaused) return;
+      if (gestureBound) return;
       gestureBound = true;
-      var fire = function (ev) {
-        if (ev && ev.target && ev.target.closest && ev.target.closest('#sound')) return;
+      var fire = function () {
         document.removeEventListener('pointerdown', fire, true);
         document.removeEventListener('touchstart', fire, true);
         document.removeEventListener('keydown', fire, true);
         gestureBound = false;
-        if (bgUserPaused || bgAutoStopped || bgAnyPlaying()) return;
-        try { bgCur().volume = 1; } catch (e) {}
-        var pr = bgCur().play();
-        if (pr && pr.catch) pr.catch(function () {});
+        if (bgAnyPlaying()) return;
+        bgPlayIndex(bgIdx);
       };
       document.addEventListener('pointerdown', fire, true);
       document.addEventListener('touchstart', fire, true);
       document.addEventListener('keydown', fire, true);
     }
 
+    // لو الأغنية اتوقفت (مثلًا عشان أغنية القمر شغالة) بنرجّع الخلفية لما تخلص
+    bgSlots.forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('play', function () { bgWasPlaying = true; solo(el); });
+    });
+    [audio, extraAudio].forEach(function (other) {
+      if (!other) return;
+      var resume = function () {
+        setTimeout(function () {
+          if (!bgAnyPlaying() && bgWasPlaying && !document.hidden) bgPlayIndex(bgIdx);
+        }, 400);
+      };
+      other.addEventListener('pause', resume);
+      other.addEventListener('ended', resume);
+    });
+
     bgStartSoft();
-    window.__bgKick = bgStartSoft;
+    if (!bgAnyPlaying()) {
+      var p0 = bgEl();
+      if (p0) {
+        var pr = p0.play();
+        if (pr && pr.catch) pr.catch(function () { bgWaitGesture(); });
+      }
+    }
+    window.__bgKick = function () { if (!bgAnyPlaying()) bgPlayIndex(bgIdx); };
   }
 
   function setupExtra() {
@@ -1477,7 +1482,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(function () {
-      bgScrollCheck();
       scrollTicking = false;
       renderSky(skyProgress());
       var cue = $('#cue');
