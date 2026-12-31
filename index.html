@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:08:15 (Africa/Cairo) | footer one big line, star fixed top-right with scrim, star walks whole page -->
+<!-- build: 2026-12-31 17:10:05 (Africa/Cairo) | footer = kiss line + big line (no star), floating star fixed top-right, star walks whole page -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:08:15">
+<meta name="build" content="2026-12-31 17:10:05">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -130,7 +130,8 @@ const CONFIG = {
   musicMissing: 'ملف الأغنية لسه مش مرفوع', // رسالة لو الملف مش موجود
 
   /* ── آخر الصفحة ───────────────────────────────────────────────────────── */
-  footerLine: 'اتعملت بحب ليكى يا مريومتى بحبك ♥️', // السطر الكبير الوحيد في آخر الصفحة
+  footerKiss: 'متجيبى بوسة 😂😚🥹',  // السطر اللي فوق في آخر الصفحة (مكان النجمة القديمة)
+  footerLine: 'اتعملت بحب ليكى يا مريومتى بحبك ♥️', // السطر الكبير اللي تحته
 };
 </script>
 <!-- ═══════════════════════════════════════════════════════════════════════════
@@ -396,9 +397,13 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
 /* ---------- footer ---------- */
 .foot{padding:16vh var(--pad) calc(env(safe-area-inset-bottom,0px) + 12vh);gap:10px;text-align:center;min-height:100vh;min-height:100svh}
-.foot .foot-line{font-family:var(--f-disp);font-size:clamp(27px,7.6vw,36px);line-height:1.65;color:#f5e3c2;
-  max-width:18ch;margin:0;text-wrap:balance;letter-spacing:.01em;
-  text-shadow:0 0 30px rgba(216,178,122,.4),0 0 70px rgba(216,178,122,.18)}
+.foot{gap:clamp(14px,3.4vw,22px)}
+.foot .foot-kiss{font-family:var(--f-disp);font-size:clamp(26px,7.4vw,34px);line-height:1.55;color:#fff1d6;
+  max-width:16ch;margin:0;text-wrap:balance;
+  text-shadow:0 0 28px rgba(242,220,174,.55),0 0 64px rgba(216,178,122,.28)}
+.foot .foot-line{font-family:var(--f-disp);font-size:clamp(21px,6vw,27px);line-height:1.7;color:#f0dcb8;
+  max-width:20ch;margin:0;text-wrap:balance;letter-spacing:.01em;
+  text-shadow:0 0 26px rgba(216,178,122,.35),0 0 60px rgba(216,178,122,.16)}
 .foot .star-cta{width:clamp(82px,22vw,96px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   position:relative;cursor:pointer;color:#fff6e2;
   border:1px solid rgba(242,220,174,.62);
@@ -588,6 +593,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   <!-- 6. آخر الصفحة -->
   <section class="foot">
+    <p class="foot-kiss" id="footKiss"></p>
     <p class="foot-line" id="footLine"></p>
   </section>
 
@@ -653,6 +659,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     $('#songTitle').textContent = CONFIG.songTitle;
     $('#songName').textContent = CONFIG.songName;
     $('#songNote').textContent = CONFIG.songNote;
+    var fk = $('#footKiss');
+    if (fk) fk.textContent = CONFIG.footerKiss;
     var fl = $('#footLine');
     if (fl) fl.textContent = CONFIG.footerLine;
 
