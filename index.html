@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 19:38:34 (Africa/Cairo) | share card + page title = photo line, og-1.jpg | heart empty + intro | no focus, overscroll contain | song name | playlist | glide -->
+<!-- build: 2026-12-31 19:47:41 (Africa/Cairo) | og-2 (added line) | lighter page (canvas 1.5x, preload none, no layer hint) | jump guard + reload restore | heart empty+intro | song name | playlist | glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 19:38:34">
+<meta name="build" content="2026-12-31 19:47:41">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -184,8 +184,8 @@ const CONFIG = {
 <meta property="og:description" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
 <meta property="og:url" content="https://abdoeltorky611.github.io/mariamty/">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:image" content="https://abdoeltorky611.github.io/mariamty/og-1.jpg">
-<meta property="og:image:secure_url" content="https://abdoeltorky611.github.io/mariamty/og-1.jpg">
+<meta property="og:image" content="https://abdoeltorky611.github.io/mariamty/og-2.jpg">
+<meta property="og:image:secure_url" content="https://abdoeltorky611.github.io/mariamty/og-2.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1394">
 <meta property="og:image:height" content="1600">
@@ -193,7 +193,7 @@ const CONFIG = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
 <meta name="twitter:description" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
-<meta name="twitter:image" content="https://abdoeltorky611.github.io/mariamty/og-1.jpg">
+<meta name="twitter:image" content="https://abdoeltorky611.github.io/mariamty/og-2.jpg">
 <meta name="description" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
 <meta name="robots" content="noindex">
 <title>لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير</title>
@@ -227,8 +227,7 @@ img{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- background ---------- */
-#bg{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none;
-  will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+#bg{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none}
 #vh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(125% 85% at 50% 42%,rgba(0,0,0,0) 30%,rgba(0,0,0,.42) 78%,rgba(0,0,0,.72) 100%)}
@@ -705,7 +704,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 </div>
 
 <audio id="bgAudio" preload="auto" playsinline></audio>
-<audio id="bgAudio2" preload="auto" playsinline></audio>
+<audio id="bgAudio2" preload="none" playsinline></audio>
 <audio id="audio" preload="metadata" playsinline></audio>
 <audio id="extraAudio" preload="none" playsinline></audio>
 <script>
@@ -1095,13 +1094,13 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   // الخلفية ثابتة تماماً: مفيش أى حركة مربوطة بالسكرول
 
   function resize(force) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // أخف على الموبايل (الخلفية ناعمة أصلاً)
     var w = window.innerWidth;
     var vh = (vhEl && vhEl.offsetHeight) || window.innerHeight;
     var dw = Math.abs(w - lastW), dh = Math.abs(vh - lastH);
     if (!force && lastW && dw < 2 && dh < 150 && dpr === lastDPR) return;
     DPR = dpr; W = w; VH = vh; lastW = w; lastH = vh; lastDPR = dpr;
-    extra = Math.round(vh * 1.25);          // الجزء الزيادة اللى الخلفية بتتحرك فيه
+    extra = Math.round(vh * 1.1);           // الجزء الزيادة اللى الخلفية بتتحرك فيه
     H = vh + extra;
     bg.width = Math.round(W * DPR);
     bg.height = Math.round(H * DPR);
@@ -1601,6 +1600,17 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       window.addEventListener(ev, stopGlide, { passive: true });
     });
 
+    // حرس: لو الصفحة قفزت لفوق قفزة كبيرة من غير إيده (مش من الجليتش بتاعنا)، بنرجّعها مكانها فوراً.
+    // مفيش أى حاجة تانية بتلمس السكرول، والمراقب ده مش بيغيّر أى مقاس فى الصفحة.
+    var guardLast = window.pageYOffset || 0, guardFixing = false;
+    window.addEventListener('scroll', function () {
+      if (guardFixing) { guardFixing = false; guardLast = window.pageYOffset || 0; return; }
+      if (glideRaf) { guardLast = window.pageYOffset || 0; return; }
+      var y = window.pageYOffset || 0, d = y - guardLast;
+      if (d < -400) { guardFixing = true; window.scrollTo(0, guardLast); return; }
+      guardLast = y;
+    }, { passive: true });
+
     var toggle = function () {
       if (!hasAudio) return;
       if (!audio.paused) { audio.pause(); return; }
@@ -1883,6 +1893,30 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       startReveal();
       if (typeof window.__bgKick === 'function') { try { window.__bgKick(); } catch (e) {} }
     }
+
+    // لو المتصفح عمل ريلود للصفحة (تاب تقيل مثلاً)، بنرجّعه لنفس المكان اللى كان فيه مش من الأول
+    try {
+      var sc = parseInt(sessionStorage.getItem('mt_scroll') || '0', 10) || 0;
+      if (saved && sc > 300) {
+        window.scrollTo(0, sc);
+        setTimeout(function () { if (Math.abs((window.pageYOffset || 0) - sc) > 60) window.scrollTo(0, sc); }, 150);
+        setTimeout(function () { if (Math.abs((window.pageYOffset || 0) - sc) > 60) window.scrollTo(0, sc); }, 700);
+      }
+    } catch (e) {}
+
+    // عدّاد صامت: نوع التحميل (فتح ولا ريلود) وعدد مرات التحميل فى نفس الجلسة
+    try {
+      var navE = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+      var loads = (parseInt(sessionStorage.getItem('mt_loads') || '0', 10) || 0) + 1;
+      sessionStorage.setItem('mt_loads', String(loads));
+      window.__mtDiag = { nav: navE.type || '?', loads: loads };
+    } catch (e) {}
+
+    var saveScroll = function () {
+      try { sessionStorage.setItem('mt_scroll', String(Math.round(window.pageYOffset || 0))); } catch (e) {}
+    };
+    window.addEventListener('pagehide', saveScroll);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) saveScroll(); });
   }
 
   boot();
