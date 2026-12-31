@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:12:27 (Africa/Cairo) | bg bed v2: A5 first then A1-A4,A6-A8, song1, song2 | footer 2 lines, star top-right -->
+<!-- build: 2026-12-31 17:17:27 (Africa/Cairo) | footer: kiss line + swipe photo row + caption | bg bed v2 | star top-right -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:12:27">
+<meta name="build" content="2026-12-31 17:17:27">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -130,8 +130,13 @@ const CONFIG = {
   musicMissing: 'ملف الأغنية لسه مش مرفوع', // رسالة لو الملف مش موجود
 
   /* ── آخر الصفحة ───────────────────────────────────────────────────────── */
-  footerKiss: 'متجيبى بوسة 😂😚🥹',  // السطر اللي فوق في آخر الصفحة (مكان النجمة القديمة)
-  footerLine: 'اتعملت بحب ليكى يا مريومتى بحبك ♥️', // السطر الكبير اللي تحته
+  footerKiss: 'مش هتجيبى بوسة بقا 😂🥹😚♥️', // أول سطر في آخر الصفحة
+  footerPhotos: [
+    // ضيف صورك هنا بالترتيب، كل صورة في سطر، مثال:
+    // 'photos/1.jpg',
+    // 'photos/2.jpg',
+  ],
+  footerLine: 'بحبك يا مريومة 🥹♥️', // السطر اللي تحت الصور
 };
 </script>
 <!-- ═══════════════════════════════════════════════════════════════════════════
@@ -401,6 +406,16 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .foot .foot-kiss{font-family:var(--f-disp);font-size:clamp(26px,7.4vw,34px);line-height:1.55;color:#fff1d6;
   max-width:16ch;margin:0;text-wrap:balance;
   text-shadow:0 0 28px rgba(242,220,174,.55),0 0 64px rgba(216,178,122,.28)}
+.foot .foot-photos{display:flex;align-items:center;gap:clamp(10px,3vw,16px);width:100%;max-width:100%;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  padding:2px 0 4px;scrollbar-width:none;-ms-overflow-style:none}
+.foot .foot-photos::-webkit-scrollbar{display:none}
+.foot .foot-photos[hidden]{display:none}
+.foot .foot-photos .ph{flex:0 0 100%;display:flex;align-items:center;justify-content:center;
+  scroll-snap-align:center;scroll-snap-stop:always;min-width:0}
+.foot .foot-photos img{max-width:100%;max-height:clamp(200px,42vh,360px);width:auto;height:auto;display:block;
+  border-radius:18px;border:1px solid rgba(242,220,174,.20);
+  box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 22px rgba(216,178,122,.12)}
 .foot .foot-line{font-family:var(--f-disp);font-size:clamp(21px,6vw,27px);line-height:1.7;color:#f0dcb8;
   max-width:20ch;margin:0;text-wrap:balance;letter-spacing:.01em;
   text-shadow:0 0 26px rgba(216,178,122,.35),0 0 60px rgba(216,178,122,.16)}
@@ -594,6 +609,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   <!-- 6. آخر الصفحة -->
   <section class="foot">
     <p class="foot-kiss" id="footKiss"></p>
+    <div class="foot-photos" id="footPhotos"></div>
     <p class="foot-line" id="footLine"></p>
   </section>
 
@@ -663,6 +679,20 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (fk) fk.textContent = CONFIG.footerKiss;
     var fl = $('#footLine');
     if (fl) fl.textContent = CONFIG.footerLine;
+    var fp = $('#footPhotos');
+    if (fp) {
+      fp.innerHTML = '';
+      (CONFIG.footerPhotos || []).forEach(function (src) {
+        if (!src) return;
+        var cell = document.createElement('div');
+        cell.className = 'ph';
+        var im = document.createElement('img');
+        im.src = src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+        cell.appendChild(im);
+        fp.appendChild(cell);
+      });
+      fp.hidden = !fp.children.length;
+    }
 
     $('#codeTitle').textContent = CONFIG.codeTitle;
     $('#codeHint').textContent = CONFIG.codeHint;
