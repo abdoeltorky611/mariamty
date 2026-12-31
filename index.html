@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:59:09 (Africa/Cairo) | star never scrolls up, footer end stable -->
+<!-- build: 2026-12-31 18:01:26 (Africa/Cairo) | closing note block | star never scrolls up -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:59:09">
+<meta name="build" content="2026-12-31 18:01:26">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -158,6 +158,13 @@ const CONFIG = {
     '',
     'بحبك وبموت فيكى يبت 🥹💞',
     'بحبك بحبككككك 🥹😚😚😚💘💘💓♥️',
+  ],
+  // البلوك الصغير اللي فى آخر الصفحة خالص (تحت سطر الحب) — كل سطر هنا بيظهر لوحده
+  closingNote: [
+    'صنع بحب لمن لا تكفيه عبارة كل عام وأنت بخير',
+    'صنع لاجلك فقط',
+    'صنع لأجل مريم ♥️',
+    'بحبك 💘',
   ],
   footerLine: 'بحبك يا مريومة 🥹♥️', // السطر اللي تحت الصور
 };
@@ -448,6 +455,12 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 @keyframes mqLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @keyframes mqRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){.foot .mq-track{animation:none}}
+.foot .foot-note{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.2vw,8px);
+  width:100%;max-width:100%;margin-top:clamp(14px,4vw,24px)}
+.foot .foot-note p{font-family:var(--f-disp);font-weight:400;font-size:calc(clamp(11px,3.3vw,14px) * var(--ts));
+  line-height:1.5;color:rgba(240,220,184,.62);margin:0;white-space:nowrap;letter-spacing:.01em;
+  text-shadow:0 0 18px rgba(216,178,122,.18)}
+.foot .foot-note p:last-child{color:rgba(255,241,214,.85)}
 .foot .foot-line{font-family:var(--f-disp);font-size:calc(clamp(21px,6vw,27px) * var(--ts));line-height:1.7;color:#f0dcb8;
   max-width:20ch;margin:0;text-wrap:balance;letter-spacing:.01em;
   text-shadow:0 0 26px rgba(216,178,122,.35),0 0 60px rgba(216,178,122,.16)}
@@ -647,6 +660,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     </div>
     <p class="foot-kiss" id="footKiss"></p>
     <p class="foot-line" id="footLine"></p>
+    <div class="foot-note" id="footNote"></div>
   </section>
 
   <button class="disc" id="disc" aria-label="كمّلي">
@@ -720,6 +734,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   function fitFooterKiss() {
     fitOneLine($('#footKiss'), 39, 20);
+    fitFootNote();
     var hint = $('#starsHint');
     if (hint) fitOneLine(hint, parseFloat(getComputedStyle(hint).fontSize) || 21, 14.5);
   }
@@ -781,6 +796,39 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     } else { start(); }
   }
 
+  // البلوك الصغير فى آخر الصفحة: كل سطر بيظهر لوحده مع السكرول، وكل سطر على سطر واحد
+  function buildFootNote() {
+    var box = $('#footNote');
+    if (!box) return;
+    box.innerHTML = '';
+    var lines = (CONFIG.closingNote || []).filter(function (x) { return String(x).trim() !== ''; });
+    if (!lines.length) { box.hidden = true; return; }
+    box.hidden = false;
+    lines.forEach(function (txt, i) {
+      var p = document.createElement('p');
+      p.setAttribute('data-reveal', '');
+      p.style.setProperty('--d', (i * 90) + 'ms');
+      p.textContent = txt;
+      box.appendChild(p);
+    });
+    fitFootNote();
+  }
+
+  function fitFootNote() {
+    var box = $('#footNote');
+    if (!box || box.hidden) return;
+    var ps = $$('p', box);
+    if (!ps.length) return;
+    var size = parseFloat(getComputedStyle(ps[0]).fontSize) || 14;
+    for (var pass = 0; pass < 8; pass++) {
+      var over = ps.some(function (p) { return p.scrollWidth > p.clientWidth + 1; });
+      if (!over) break;
+      size -= 0.5;
+      if (size < 8) break;
+      ps.forEach(function (p) { p.style.fontSize = size + 'px'; });
+    }
+  }
+
   function fillText() {
     document.title = CONFIG.name;
 
@@ -809,6 +857,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (fk) fk.textContent = CONFIG.footerKiss;
     var fl = $('#footLine');
     if (fl) fl.textContent = CONFIG.footerLine;
+    buildFootNote();
     fitFooterKiss();
     var fp = $('#footPhotos');
     if (fp) buildMarquee(fp);
