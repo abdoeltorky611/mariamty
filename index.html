@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 20:21:18 (Africa/Cairo) | hero note | preload warm-up | fast-scroll painted | guard 1500 | og-3 | finale song | big heart | playlist | glide -->
+<!-- build: 2026-12-31 20:27:59 (Africa/Cairo) | gradual reveal restored everywhere (started early only while scrolling fast) | hero note: أقول | preload warm-up | guard 1500 | og-3 | finale song | big heart | playlist | glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 20:21:18">
+<meta name="build" content="2026-12-31 20:27:59">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -29,7 +29,7 @@ const CONFIG = {
   dateGreeting: 'أَحبكِ فى ختام ديسمبر وأحبكِ في بداية يناير، وأحبك حتى نهاية العمر 🥹🥰♥️\nروح قلبى وبحبك يا مريومتى 🥹😘\nوكل سنة وانت معايا وجمبى 💞',
   // المقطع الصغير اللي تحت سطر الحب (فوق عدّاد بدايتنا) — كل سطر في اللستة بيظهر لوحده ورا التاني
   heroNote: [
-    'فى اخر ساعات عام ٢٠٢٦ بقول:',
+    'فى اخر ساعات عام ٢٠٢٦ أقول:',
     'أحبك وأعشقك',
     'ولن أتخلى عنك',
     'أبداً',
@@ -290,7 +290,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter 1s cubic-bezier(.2,.7,.2,1);
   transition-delay:var(--d,0ms);will-change:opacity,transform}
 [data-reveal].in{opacity:1;transform:none;filter:none}
-html.fast [data-reveal]{transition:none !important;filter:none !important;transform:none !important}
 
 /* ---------- hero ---------- */
 .hero{min-height:100vh;min-height:100svh;padding-top:12vh;padding-bottom:12vh}
@@ -1681,35 +1680,39 @@ html.fast [data-reveal]{transition:none !important;filter:none !important;transf
       if (d < -1500) { guardFixing = true; window.scrollTo(0, guardLast); return; }   // قفزة أكبر من شاشة ونص = مش من إيده
       guardLast = y;
     }, { passive: true });
-    // لو بينزل بسرعة: المحتوى يظهر فوراً بدل ما البطاقة تبان فاضية
-    function revealNear(up, down) {
+    // الظهور التدريجى بيفضل زى ما هو بالحرف. اللى بيتغيّر وقت الحركة السريعة بس هو
+    // ميعاد بدايته: بنبدأه بدري قبل ما البطاقة توصل الشاشة، قد اللى هيوصلها فى
+    // وقت الأنيميشن نفسه، فتوصل عندك كاملة بنفس التدرّج والـ blur.
+    var REVEAL_MS = 1500;                    // مدة الظهور الكاملة (1s + تأخير آخر سطر)
+
+    function revealAhead(px) {
       var vh = window.innerHeight, list = $$('[data-reveal]');
-      up = up || 0.5; down = down || 1.5;
       for (var i = 0; i < list.length; i++) {
         var el = list[i];
         if (el.classList.contains('in')) continue;
         var r = el.getBoundingClientRect();
-        if (r.bottom > -vh * up && r.top < vh * down) el.classList.add('in');
+        if (r.bottom > -px && r.top < vh + px) el.classList.add('in');
       }
     }
 
     var vLast = 0, vLastT = 0, fastTimer = 0, lastNear = 0;
     window.addEventListener('scroll', function () {
       var y = window.pageYOffset || 0, t = performance.now();
-      if (vLastT) {
-        var dt = t - vLastT, dy = Math.abs(y - vLast);
-        if (dy > 220 || (dt > 0 && dy / dt > 1.2)) {
-          if (!document.documentElement.classList.contains('fast')) {
-            document.documentElement.classList.add('fast');
-            revealNear();
-          } else if (t - lastNear > 90) { revealNear(); }
-          lastNear = t;
-          clearTimeout(fastTimer);
-          fastTimer = setTimeout(function () {
-            revealNear(2.5, 2.5);                      // نثبّت اللي حواليه قبل ما نشيل الكلاس
-            document.documentElement.classList.remove('fast');
-          }, 280);
-        }
+      var dt = t - vLastT, dy = Math.abs(y - vLast);
+      var v = (vLastT && dt > 0) ? dy / dt : 0;          // بكسل / مللى ثانية
+      if (dy > 220 || v > 1.2) {
+        // المسافة اللى هتقطعها الصفحة فى وقت الأنيميشن — نبدأ الظهور من هناك
+        var lead = Math.min(6000, Math.max(900, v * REVEAL_MS));
+        if (!document.documentElement.classList.contains('fast')) {
+          document.documentElement.classList.add('fast');
+          revealAhead(lead);
+        } else if (t - lastNear > 90) { revealAhead(lead); }
+        lastNear = t;
+        clearTimeout(fastTimer);
+        fastTimer = setTimeout(function () {
+          revealAhead(window.innerHeight * 2.5);         // نثبّت اللي حواليه بعد ما الحركة تقف
+          document.documentElement.classList.remove('fast');
+        }, 280);
       }
       vLast = y; vLastT = t;
     }, { passive: true });
