@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:41:47 (Africa/Cairo) | closing card | play->photos | stable bg | no scroll hijack -->
+<!-- build: 2026-12-31 17:47:31 (Africa/Cairo) | footer: photos > closing > kiss > love | +2 type steps | static bg -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:41:47">
+<meta name="build" content="2026-12-31 17:47:31">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -174,7 +174,7 @@ const CONFIG = {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500&family=Cormorant+Garamond:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{
+:root{--ts:1.26;
   --ink:#07050a;
   --gold:#d8b27a;
   --gold2:#f2dcae;
@@ -200,10 +200,12 @@ img{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- background ---------- */
-#bg{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none}
+#bg{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none;
+  will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+#vh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(125% 85% at 50% 42%,rgba(0,0,0,0) 30%,rgba(0,0,0,.42) 78%,rgba(0,0,0,.72) 100%)}
-.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;mix-blend-mode:normal;
   background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
 
 main{position:relative;z-index:3}
@@ -222,7 +224,7 @@ main{position:relative;z-index:3}
 
 /* ---------- shared type ---------- */
 .sec-title{
-  font-family:var(--f-disp);font-weight:700;font-size:clamp(26px,7.6vw,38px);
+  font-family:var(--f-disp);font-weight:700;font-size:calc(clamp(26px,7.6vw,38px) * var(--ts));
   color:var(--gold2);margin:0;line-height:1.5;letter-spacing:.01em;
   text-shadow:0 2px 18px rgba(4,2,6,.92),0 0 30px rgba(4,2,6,.75),0 0 34px rgba(216,178,122,.18);
 }
@@ -241,7 +243,7 @@ main{position:relative;z-index:3}
   text-shadow:0 2px 14px rgba(4,2,6,.88),0 0 26px rgba(4,2,6,.6);
 }
 .sec-sub{
-  font-family:var(--f-disp);font-size:clamp(13.5px,4vw,17px);color:var(--muted);
+  font-family:var(--f-disp);font-size:calc(clamp(13.5px,4vw,17px) * var(--ts));color:var(--muted);
   margin:6px 0 0;line-height:1.9;
 }
 section{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -258,19 +260,19 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .hero-inner{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .date-line{
   font-family:var(--f-latin);font-weight:400;direction:ltr;
-  font-size:clamp(46px,15.2vw,74px);letter-spacing:.035em;color:#f9f0e0;
+  font-size:calc(clamp(46px,15.2vw,74px) * var(--ts));letter-spacing:.035em;color:#f9f0e0;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:'lnum' 1,'tnum' 1;
   text-shadow:0 0 46px rgba(242,220,174,.32),0 0 90px rgba(216,178,122,.16);
   line-height:1.2;
 }
 .date-sub{
-  font-family:var(--f-disp);font-size:clamp(16.5px,4.85vw,21px);color:#f0e3cd;
+  font-family:var(--f-disp);font-size:calc(clamp(16.5px,4.85vw,21px) * var(--ts));color:#f0e3cd;
   margin-top:10px;line-height:1.8;letter-spacing:.01em;text-shadow:0 0 26px rgba(216,178,122,.25);
   white-space:pre-line;max-width:33ch;margin-inline:auto;text-wrap:balance;
 }
 .cue{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:50%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.55;transition:opacity .6s}
-.cue span{font-size:10.5px;letter-spacing:.22em;color:var(--muted);font-family:var(--f-ui);font-weight:300}
+.cue span{font-size:calc(10.5px * var(--ts));letter-spacing:.22em;color:var(--muted);font-family:var(--f-ui);font-weight:300}
 .cue i{width:1px;height:46px;background:linear-gradient(to bottom,rgba(216,178,122,.9),rgba(216,178,122,0));
   display:block;animation:cue 2.6s ease-in-out infinite}
 @keyframes cue{0%,100%{opacity:.25;transform:scaleY(.55)}50%{opacity:1;transform:scaleY(1)}}
@@ -278,7 +280,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
 /* ---------- since / dial ---------- */
 .since{padding-top:16vh;padding-bottom:16vh;min-height:100svh}
-.since-from{font-family:var(--f-disp);font-size:clamp(14px,4.2vw,18px);color:var(--muted);margin:10px 0 0}
+.since-from{font-family:var(--f-disp);font-size:calc(clamp(14px,4.2vw,18px) * var(--ts));color:var(--muted);margin:10px 0 0}
 .since-from b{color:var(--gold2);font-weight:400;letter-spacing:.06em;direction:ltr;display:inline-block}
 .dial{--dial:min(80vw,330px);position:relative;width:var(--dial);aspect-ratio:1;margin:clamp(26px,7vw,44px) 0 10px}
 .dial .ring{position:absolute;inset:0;border-radius:50%;
@@ -291,28 +293,28 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   background:radial-gradient(circle at 50% 38%,#2a1219,#0a0608 72%);
   border:1px solid rgba(216,178,122,.24);
   box-shadow:inset 0 0 46px rgba(216,178,122,.10),0 0 70px rgba(43,17,24,.85),0 14px 40px rgba(0,0,0,.6)}
-.core b{font-family:var(--f-ui);font-weight:500;font-size:clamp(30px,10.4vw,44px);line-height:1;
+.core b{font-family:var(--f-ui);font-weight:500;font-size:calc(clamp(30px,10.4vw,44px) * var(--ts));line-height:1;
   letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff8ec;
   text-shadow:0 0 26px rgba(242,220,174,.35)}
-.core span{font-size:11.5px;color:var(--muted);font-weight:300;letter-spacing:.04em}
+.core span{font-size:calc(11.5px * var(--ts));color:var(--muted);font-weight:300;letter-spacing:.04em}
 .pill{--r:calc(var(--dial) / 2);position:absolute;left:50%;top:50%;width:clamp(62px,18vw,74px);aspect-ratio:1;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   background:linear-gradient(160deg,rgba(72,30,38,.92),rgba(18,9,13,.94));
   border:1px solid rgba(216,178,122,.24);
   box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
   transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)))}
-.pill b{font-family:var(--f-ui);font-weight:500;font-size:clamp(15px,4.6vw,18px);line-height:1;
+.pill b{font-family:var(--f-ui);font-weight:500;font-size:calc(clamp(15px,4.6vw,18px) * var(--ts));line-height:1;
   font-variant-numeric:tabular-nums;color:#fff6e8}
-.pill span{font-size:10px;color:var(--muted);font-weight:300}
-.since-ymd{font-family:var(--f-disp);font-size:clamp(15px,4.4vw,19px);color:#e9dbc6;margin:14px 0 0}
+.pill span{font-size:calc(10px * var(--ts));color:var(--muted);font-weight:300}
+.since-ymd{font-family:var(--f-disp);font-size:calc(clamp(15px,4.4vw,19px) * var(--ts));color:#e9dbc6;margin:14px 0 0}
 
 /* ---------- letter ---------- */
 .letter{padding-top:14vh;padding-bottom:14vh}
 .letter2{padding-top:4vh;padding-bottom:14vh}
 .letter3{padding-top:2vh;padding-bottom:14vh}
 .letter4{padding-top:2vh;padding-bottom:16vh}
-.letter5{padding-top:2vh;padding-bottom:14vh}
-.letter5[hidden]{display:none}
+.foot .closing{width:100%;max-width:100%}
+.foot .closing[hidden]{display:none}
 .card{position:relative;width:100%;max-width:520px;margin:clamp(24px,6vw,38px) auto 0;
   padding:clamp(22px,6.5vw,34px) clamp(18px,5.4vw,30px);border-radius:24px;
   background:linear-gradient(168deg,rgba(56,30,26,.80),rgba(12,8,10,.93));
@@ -321,12 +323,12 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .card::before{content:'';position:absolute;inset:0;border-radius:24px;pointer-events:none;
   background:radial-gradient(120% 60% at 50% 0%,rgba(216,178,122,.08),transparent 60%)}
-.card p{position:relative;font-family:var(--f-disp);font-size:clamp(16px,4.5vw,19.5px);
+.card p{position:relative;font-family:var(--f-disp);font-size:calc(clamp(16px,4.5vw,19.5px) * var(--ts));
   line-height:2.15;text-align:center;color:#f1e7d9;margin:0 0 clamp(20px,5.4vw,28px);letter-spacing:.005em}
 .card p:last-child{margin-bottom:0}
-.card p.gap{height:clamp(8px,2.4vw,14px);margin:0;line-height:0;font-size:0}
+.card p.gap{height:clamp(8px,2.4vw,14px);margin:0;line-height:0;font-size:calc(0 * var(--ts))}
 .card p.block{white-space:pre-line}
-.card p.sig{color:var(--gold2);font-size:clamp(17px,4.8vw,21px)}
+.card p.sig{color:var(--gold2);font-size:calc(clamp(17px,4.8vw,21px) * var(--ts))}
 
 /* ---------- constellation ---------- */
 .stars{height:340vh;height:340svh;padding:0;display:block}
@@ -346,7 +348,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 @keyframes tw{0%,100%{opacity:.55;transform:scale(.86)}50%{opacity:1;transform:scale(1.12)}}
 .link{stroke:url(#lineGold);stroke-width:1.15;stroke-linecap:round;opacity:0;transition:opacity .5s}
 .link.on{opacity:1}
-.caption{font-family:var(--f-disp);font-size:clamp(17px,4.9vw,21px);line-height:1.9;color:#f4ead9;
+.caption{font-family:var(--f-disp);font-size:calc(clamp(17px,4.9vw,21px) * var(--ts));line-height:1.9;color:#f4ead9;
   max-width:24ch;min-height:3.8em;display:flex;align-items:center;justify-content:center;
   transition:opacity .45s ease,transform .45s ease;padding:0 4px}
 .caption.swap{opacity:0;transform:translateY(8px)}
@@ -405,14 +407,14 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   transition:transform .25s linear;pointer-events:none}
 .orbit .dot{position:absolute;top:-2px;left:50%;width:8px;height:8px;border-radius:50%;
   margin-left:-4px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.9),0 0 22px rgba(242,220,174,.7)}
-.song-name{font-family:var(--f-disp);font-size:clamp(19px,5.4vw,24px);color:var(--gold2);margin:0;
+.song-name{font-family:var(--f-disp);font-size:calc(clamp(19px,5.4vw,24px) * var(--ts));color:var(--gold2);margin:0;
   line-height:1.8;text-shadow:0 2px 16px rgba(4,2,6,.9),0 0 26px rgba(216,178,122,.22)}
 .bar{position:relative;width:min(82vw,330px);height:2px;border-radius:2px;margin:clamp(16px,4.5vw,22px) 0 8px;
   background:rgba(255,255,255,.13);overflow:hidden;direction:rtl}
 .bar .fill{position:absolute;top:0;right:0;bottom:0;width:0%;
   background:linear-gradient(to left,#d8b27a,#f7e8c6);transition:width .18s linear}
 .times{width:min(82vw,330px);display:flex;justify-content:space-between;direction:ltr;
-  font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+  font-size:calc(11.5px * var(--ts));color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .play{width:58px;height:58px;border-radius:50%;margin-top:clamp(14px,4vw,20px);display:grid;place-items:center;
   background:radial-gradient(circle at 34% 28%,#fbeecd,#d8b27a 58%,#b08a4c);
   box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 26px rgba(216,178,122,.35);
@@ -422,13 +424,13 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .play .ico-pause{display:none;margin-inline-start:0}
 .song.playing .play .ico-play{display:none}
 .song.playing .play .ico-pause{display:block}
-.song-note{font-family:var(--f-disp);font-size:clamp(13.5px,3.9vw,16px);color:var(--muted);
+.song-note{font-family:var(--f-disp);font-size:calc(clamp(13.5px,3.9vw,16px) * var(--ts));color:var(--muted);
   margin:14px 0 0;min-height:1.8em;transition:opacity .4s}
 
 /* ---------- footer ---------- */
 .foot{padding:9vh var(--pad) calc(env(safe-area-inset-bottom,0px) + 8vh);gap:10px;text-align:center;justify-content:center;min-height:100vh;min-height:100svh}
 .foot{gap:clamp(14px,3.4vw,22px)}
-.foot .foot-kiss{font-family:var(--f-disp);font-size:clamp(26px,7.4vw,34px);line-height:1.45;color:#fff1d6;
+.foot .foot-kiss{font-family:var(--f-disp);font-size:calc(clamp(26px,7.4vw,34px) * var(--ts));line-height:1.45;color:#fff1d6;
   width:100%;max-width:100%;margin:0;font-weight:700;white-space:nowrap;
   text-shadow:0 0 28px rgba(242,220,174,.55),0 0 64px rgba(216,178,122,.28)}
 .foot .foot-photos{display:flex;flex-direction:column;gap:clamp(8px,2.2vw,14px);width:100%;max-width:100%;direction:ltr}
@@ -446,7 +448,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 @keyframes mqLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @keyframes mqRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){.foot .mq-track{animation:none}}
-.foot .foot-line{font-family:var(--f-disp);font-size:clamp(21px,6vw,27px);line-height:1.7;color:#f0dcb8;
+.foot .foot-line{font-family:var(--f-disp);font-size:calc(clamp(21px,6vw,27px) * var(--ts));line-height:1.7;color:#f0dcb8;
   max-width:20ch;margin:0;text-wrap:balance;letter-spacing:.01em;
   text-shadow:0 0 26px rgba(216,178,122,.35),0 0 60px rgba(216,178,122,.16)}
 .foot .star-cta{width:clamp(82px,22vw,96px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
@@ -466,16 +468,16 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   50%{box-shadow:0 0 0 1px rgba(242,220,174,.22),0 10px 30px rgba(0,0,0,.55),0 0 44px rgba(242,220,174,.9)}
 }
 @keyframes ctaTwinkle{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.16);opacity:1}}
-.foot .star-hint{font-family:var(--f-disp);font-size:clamp(13.5px,4vw,16.5px);color:#e8d9c2;
+.foot .star-hint{font-family:var(--f-disp);font-size:calc(clamp(13.5px,4vw,16.5px) * var(--ts));color:#e8d9c2;
   margin:2px 0 6px;line-height:1.8;text-shadow:0 2px 14px rgba(4,2,6,.9)}
 .extra{margin-top:20px;padding:11px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;
-  border:1px solid rgba(216,178,122,.38);color:var(--gold2);font-family:var(--f-disp);font-size:15px;
+  border:1px solid rgba(216,178,122,.38);color:var(--gold2);font-family:var(--f-disp);font-size:calc(15px * var(--ts));
   background:rgba(216,178,122,.055);transition:border-color .3s,box-shadow .3s,transform .15s}
 .extra[hidden]{display:none}
 .extra:active{transform:scale(.95)}
 .extra.playing{border-color:rgba(216,178,122,.85);box-shadow:0 0 26px rgba(216,178,122,.28)}
 .extra svg{width:15px;height:15px;opacity:.8}
-.foot small{font-family:var(--f-disp);font-size:13.5px;color:rgba(185,167,149,.65);letter-spacing:.02em}
+.foot small{font-family:var(--f-disp);font-size:calc(13.5px * var(--ts));color:rgba(185,167,149,.65);letter-spacing:.02em}
 
 /* ---------- lock ---------- */
 .lock{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -484,19 +486,19 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   transition:opacity .8s ease,visibility .8s}
 .lock.gone{opacity:0;visibility:hidden;pointer-events:none}
 .lock-inner{display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px}
-.lock h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(26px,7.4vw,34px);color:var(--gold2);
+.lock h1{font-family:var(--f-disp);font-weight:700;font-size:calc(clamp(26px,7.4vw,34px) * var(--ts));color:var(--gold2);
   margin:0;letter-spacing:.01em;text-shadow:0 0 30px rgba(216,178,122,.35)}
-.lock .hint{font-family:var(--f-disp);font-size:clamp(13px,3.9vw,15.5px);color:var(--muted);margin:8px 0 0}
+.lock .hint{font-family:var(--f-disp);font-size:calc(clamp(13px,3.9vw,15.5px) * var(--ts));color:var(--muted);margin:8px 0 0}
 .code{display:flex;gap:clamp(11px,3.4vw,16px);direction:ltr;margin:clamp(24px,7vw,34px) 0 clamp(22px,6vw,30px)}
 .slot{display:flex;flex-direction:column;align-items:center;gap:7px;width:19px}
-.slot i{font-style:normal;font-family:var(--f-ui);font-weight:400;font-size:20px;line-height:1;height:22px;
+.slot i{font-style:normal;font-family:var(--f-ui);font-weight:400;font-size:calc(20px * var(--ts));line-height:1;height:22px;
   color:#fff8ec;font-variant-numeric:tabular-nums}
 .slot em{width:100%;height:1.6px;border-radius:2px;background:rgba(255,255,255,.24);transition:background .25s}
 .slot.filled em{background:var(--gold2);box-shadow:0 0 10px rgba(242,220,174,.6)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(11px,3.4vw,16px);
   width:min(76vw,286px);direction:ltr}
 .key{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-  font-family:var(--f-ui);font-weight:300;font-size:clamp(19px,5.6vw,23px);color:#f8f1e6;
+  font-family:var(--f-ui);font-weight:300;font-size:calc(clamp(19px,5.6vw,23px) * var(--ts));color:#f8f1e6;
   background:linear-gradient(158deg,rgba(84,36,42,.62),rgba(16,9,13,.86));
   border:1px solid rgba(216,178,122,.16);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 18px rgba(0,0,0,.35);
@@ -504,7 +506,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .key:active{transform:scale(.92);background:linear-gradient(158deg,rgba(122,54,60,.8),rgba(26,13,18,.9))}
 .key.del{background:transparent;border-color:transparent;box-shadow:none;color:#cdbba6}
 .key.del:active{transform:scale(.88)}
-.lock .err{font-family:var(--f-disp);font-size:13.5px;color:#e79a86;margin:16px 0 0;opacity:0;
+.lock .err{font-family:var(--f-disp);font-size:calc(13.5px * var(--ts));color:#e79a86;margin:16px 0 0;opacity:0;
   transition:opacity .3s;min-height:1.4em;text-align:center}
 .lock .err.show{opacity:1}
 .lock.shake .code{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
@@ -536,6 +538,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 <body class="locked">
 
 <canvas id="bg" aria-hidden="true"></canvas>
+<div id="vh" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 
@@ -636,15 +639,13 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     <p class="song-note" data-reveal style="--d:360ms" id="songNote"></p>
   </section>
 
-  <!-- 5b. الخاتمة (بتظهر لوحدها لما يكون فيه نص فى closingLines) -->
-  <section class="letter letter5" id="closing" hidden>
-    <div class="card" id="closingCard"></div>
-  </section>
-
-  <!-- 6. آخر الصفحة -->
+  <!-- 6. آخر الصفحة: الصور → الخاتمة → سطر البوسة → سطر الحب -->
   <section class="foot">
-    <p class="foot-kiss" id="footKiss"></p>
     <div class="foot-photos" id="footPhotos"></div>
+    <div class="closing" id="closing" hidden>
+      <div class="card" id="closingCard"></div>
+    </div>
+    <p class="foot-kiss" id="footKiss"></p>
     <p class="foot-line" id="footLine"></p>
   </section>
 
@@ -718,9 +719,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   }
 
   function fitFooterKiss() {
-    fitOneLine($('#footKiss'), 31, 16);
+    fitOneLine($('#footKiss'), 39, 20);
     var hint = $('#starsHint');
-    if (hint) fitOneLine(hint, parseFloat(getComputedStyle(hint).fontSize) || 17, 11.5);
+    if (hint) fitOneLine(hint, parseFloat(getComputedStyle(hint).fontSize) || 21, 14.5);
   }
 
   /* صور الفوتر: صفين بيتحركوا لوحدهم فى اتجاهين متعاكسين، واللفة ملهاش قطع */
@@ -875,8 +876,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   /* =========================================================
      3) الخلفية: مجره + نجوم
      ========================================================= */
-  var bg = $('#bg'), bx = bg.getContext('2d');
-  var W = 0, H = 0, DPR = 1, galaxy = null, gSize = 0, stars = [], running = true;
+  var bg = $('#bg'), bx = bg.getContext('2d'), vhEl = $('#vh');
+  var W = 0, VH = 0, H = 0, DPR = 1, galaxy = null, gSize = 0, stars = [], extra = 0, running = true;
+  var PARALLAX = 0.12;   // الخلفية بتتحرك مع الصفحة بنسبة بسيطة، والحركة دى بتم على كارت الشاشة مش بإعادة رسم
 
   function makeStars() {
     var n = W < 520 ? 140 : 230;
@@ -894,7 +896,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   }
 
   function makeGalaxy() {
-    var G = Math.round(Math.min(W * 1.78, H * 1.18));
+    var G = Math.round(Math.min(W * 1.78, (VH || H) * 1.18));
     var c = document.createElement('canvas');
     c.width = c.height = G;
     var g = c.getContext('2d');
@@ -957,34 +959,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   var lastW = 0, lastH = 0, lastDPR = 0, bgGrad = null;
 
-  // مقاس الخلفية من العنصر نفسه (100lvh) — مش بيتغيّر لما شريط المتصفح يختفى أو يظهر،
-  // فمفيش إعادة رسم ولا قص للخلفية وانت بتنزل
-  function resize(force) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = bg.clientWidth || window.innerWidth;
-    var h = bg.clientHeight || window.innerHeight;
-    var dw = Math.abs(w - lastW), dh = Math.abs(h - lastH);
-    if (!force && lastW && dw < 2 && dh < 150 && dpr === lastDPR) return;
-    DPR = dpr; W = w; H = h;
-    lastW = w; lastH = h; lastDPR = dpr;
-    bg.width = Math.round(W * DPR);
-    bg.height = Math.round(H * DPR);
-    bx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    bgGrad = null;
-    makeStars();
-    makeGalaxy();
-  }
-
-  var t0 = 0, lastDraw = 0;
-  function frame(now) {
-    if (!t0) t0 = now;
-    var t = (now - t0) / 1000;
-    var s = window.scrollY || window.pageYOffset || 0;
-
-    // 30 إطار فى الثانية كفاية للخلفية وبيخفّف الحمل على الموبايل
-    if (lastDraw && now - lastDraw < 32) { if (running) requestAnimationFrame(frame); return; }
-    lastDraw = now;
-
+  // الخلفية بتترسم مرة واحدة بس (مش كل إطار)، وبعد كده بتتحرك مع الصفحة بـ transform
+  // على كارت الشاشة — فمفيش قص ولا إعادة رسم وانت بتنزل
+  function drawBg() {
     bx.setTransform(DPR, 0, 0, DPR, 0, 0);
     bx.clearRect(0, 0, W, H);
 
@@ -998,36 +975,52 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     bx.fillRect(0, 0, W, H);
 
     if (galaxy) {
-      var cy = H * 0.66 - s * 0.12;
-      var sc = 0.94 + Math.min(s / Math.max(H, 1), 3) * 0.05;
       bx.save();
       bx.globalCompositeOperation = 'lighter';
       bx.globalAlpha = 0.95;
-      bx.translate(W / 2, cy);
-      bx.rotate(REDUCED ? 0 : t * 0.013);
-      bx.drawImage(galaxy, -gSize * sc / 2, -gSize * sc / 2, gSize * sc, gSize * sc);
+      bx.translate(W / 2, (VH || H) * 0.66);
+      bx.drawImage(galaxy, -gSize / 2, -gSize / 2, gSize, gSize);
       bx.restore();
     }
 
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
-      var y = (st.y * H - s * 0.07 * st.d) % (H * 1.7);
-      if (y < 0) y += H * 1.7;
-      y -= H * 0.35;
-      var a2 = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(t * st.sp + st.p));
+      var a2 = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(st.p));
       bx.fillStyle = 'rgba(255,246,232,' + (a2 * 0.85).toFixed(3) + ')';
       bx.beginPath();
-      bx.arc(st.x * W, y, st.s, 0, 6.284);
+      bx.arc(st.x * W, st.y * H, st.s, 0, 6.284);
       bx.fill();
     }
-
-    if (running) requestAnimationFrame(frame);
   }
 
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { running = false; }
-    else if (!running) { running = true; requestAnimationFrame(frame); }
-  });
+  function bgParallax() {
+    if (!bg || !extra) return;
+    var y = Math.min(extra, Math.max(0, (window.scrollY || window.pageYOffset || 0) * PARALLAX));
+    bg.style.transform = 'translate3d(0,' + (-y).toFixed(1) + 'px,0)';
+  }
+  window.__bgScroll = bgParallax;
+
+  function resize(force) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth;
+    var vh = (vhEl && vhEl.offsetHeight) || window.innerHeight;
+    var dw = Math.abs(w - lastW), dh = Math.abs(vh - lastH);
+    if (!force && lastW && dw < 2 && dh < 150 && dpr === lastDPR) return;
+    DPR = dpr; W = w; VH = vh; lastW = w; lastH = vh; lastDPR = dpr;
+    extra = Math.round(vh * 1.25);          // الجزء الزيادة اللى الخلفية بتتحرك فيه
+    H = vh + extra;
+    bg.width = Math.round(W * DPR);
+    bg.height = Math.round(H * DPR);
+    bg.style.height = H + 'px';
+    bgGrad = null;
+    makeStars();
+    makeGalaxy();
+    drawBg();
+    bgParallax();
+  }
+
+  // مفيش لوب رسم للخلفية خلاص: بتترسم عند التحميل وعند أى تغيير مقاس حقيقى بس
+  function frame() { drawBg(); }
 
   /* =========================================================
      4) الأصوات
@@ -1702,6 +1695,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     }
     var song = $('#song');
     if (song) add(centerOf(song, 24));
+    var closing = document.querySelector('#closing');
+    if (closing && !closing.hidden) add(closing.getBoundingClientRect().top + window.scrollY - 90);
     var foot = document.querySelector('.foot');
     if (foot) add(foot.getBoundingClientRect().top + window.scrollY - 24);
     return out;
@@ -1769,6 +1764,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     requestAnimationFrame(function () {
       scrollTicking = false;
       renderSky(skyProgress());
+      if (typeof window.__bgScroll === 'function') window.__bgScroll();
       if (pendingTarget > 0 && Math.abs(window.scrollY - pendingTarget) < 6) pendingTarget = -1;
       if (pendingTarget > 0 && Date.now() - pendingAt > 1500) pendingTarget = -1;
     });
