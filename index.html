@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 17:29:15 (Africa/Cairo) | footer: 2-row marquee, 9 photos | stars hint updated -->
+<!-- build: 2026-12-31 17:32:18 (Africa/Cairo) | footer: 2-row marquee, 9 photos | stars hint | music fade-in 2s -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 17:29:15">
+<meta name="build" content="2026-12-31 17:32:18">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -120,6 +120,8 @@ const CONFIG = {
   bgTracks: [
     'music/bed.mp3?v=2',   // الملف ده بيتغير؟ غيّر الرقم عشان المتصفح ما يجيبش النسخة القديمة
   ],
+  bgStartDelay: 2,    // كام ثانية بعد ما الباسورد يتكتب والموسيقى تبدأ (ثانية)
+  bgFadeSeconds: 4,   // مدة طلوع الموسيقى من غير صوت لحد الفل (ثانية) — 0 يعنى من غير fade
   musicPath: 'music/song3.m4a', // أغنية سكشن القمر (الأغنية الطويلة)
   extraMusic: 'music/song2.mp3',// الأغنية التالتة (بتشتغل لما حد يدوس على الزرار)
   extraLabel: 'دوسي هنا',       // الكلام اللي مكتوب على زرار الأغنية التالتة ← بدّله
@@ -1450,6 +1452,23 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
                  .filter(function (x) { return !!x; });
   var bgIdx = 0;                       // ترتيب الأغنية اللي شغالة دلوقتي
   var bgWasPlaying = false;
+  var bgFirstKicked = false;           // أول تشغيل للموسيقى حصل ولا لسه
+  var bgFadeTimer = null;
+
+  // طلوع الصوت بالتدريج من غير طقة فى الآخر
+  function bgFadeTo(el, target, secs) {
+    if (!el || !secs || secs <= 0) { if (el) { try { el.volume = 1; } catch (e) {} } return; }
+    if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
+    var from = 0, steps = Math.max(12, Math.round(secs * 20)), i = 0;
+    try { el.volume = 0; } catch (e) {}
+    bgFadeTimer = setInterval(function () {
+      if (el.paused) { clearInterval(bgFadeTimer); bgFadeTimer = null; return; }
+      i++;
+      var v = from + (target - from) * (i / steps);
+      if (i >= steps) { v = target; clearInterval(bgFadeTimer); bgFadeTimer = null; }
+      try { el.volume = v < 0 ? 0 : (v > 1 ? 1 : v); } catch (e) {}
+    }, 50);
+  }
 
   // لو أكتر من حاجة اشتغلت، نوقف التانية عشان ما يبقاش في صوتين مع بعض
   function solo(keep) {
@@ -1520,12 +1539,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     bgLoadInto(bgEl(), 0);
     bgLoadInto(bgNextEl(), 1);
 
-    // بنحاول نشغّلها أول ما الصفحة تفتح، ولو المتصفح رفض نمسك أول لمسة/دوسة
+    // مبنشغّلش الموسيقى أول ما الصفحة تفتح: بنستنى الباسورد، وبعدها بثانيتين، والصوت بيطلع بالتدريج
     var gestureBound = false;
-    function bgStartSoft() {
-      if (bgAnyPlaying() || !bgList.length) return;
-      bgPlayIndex(bgIdx);
-    }
     function bgWaitGesture() {
       if (gestureBound) return;
       gestureBound = true;
@@ -1535,11 +1550,30 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
         document.removeEventListener('keydown', fire, true);
         gestureBound = false;
         if (bgAnyPlaying()) return;
-        bgPlayIndex(bgIdx);
+        bgPlayFirst();
       };
       document.addEventListener('pointerdown', fire, true);
       document.addEventListener('touchstart', fire, true);
       document.addEventListener('keydown', fire, true);
+    }
+
+    // التشغيل الأول: الأغنية من أولها (0:00) والصوت من صفر لحد الفل
+    function bgPlayFirst() {
+      if (!bgList.length || bgAnyPlaying()) return;
+      var el = bgEl();
+      bgLoadInto(el, bgIdx);
+      try { el.currentTime = 0; el.volume = 0; } catch (e) {}
+      bgLoadInto(bgNextEl(), bgIdx + 1);
+      var pr = el.play();
+      var go = function () { bgFadeTo(el, 1, +CONFIG.bgFadeSeconds || 0); };
+      if (pr && pr.then) pr.then(go, function () { bgWaitGesture(); });
+      else go();
+    }
+
+    function bgFirstKick() {
+      if (bgFirstKicked) return;
+      bgFirstKicked = true;
+      setTimeout(bgPlayFirst, Math.max(0, +CONFIG.bgStartDelay || 0) * 1000);
     }
 
     // لو الأغنية اتوقفت (مثلًا عشان أغنية القمر شغالة) بنرجّع الخلفية لما تخلص
@@ -1558,15 +1592,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       other.addEventListener('ended', resume);
     });
 
-    bgStartSoft();
-    if (!bgAnyPlaying()) {
-      var p0 = bgEl();
-      if (p0) {
-        var pr = p0.play();
-        if (pr && pr.catch) pr.catch(function () { bgWaitGesture(); });
-      }
-    }
-    window.__bgKick = function () { if (!bgAnyPlaying()) bgPlayIndex(bgIdx); };
+    window.__bgKick = bgFirstKick;
   }
 
   function setupExtra() {
@@ -1724,6 +1750,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       lockEl.classList.add('gone');
       document.body.classList.remove('locked');
       startReveal();
+      if (typeof window.__bgKick === 'function') { try { window.__bgKick(); } catch (e) {} }
     }
   }
 
