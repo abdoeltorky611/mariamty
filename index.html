@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 20:06:48 (Africa/Cairo) | big heart reveals the finale + plays music/finale.mp3 | closing card new opening | share title | og-2 | footer spacing/glow | lighter page + guard + reload restore | heart empty+intro | playlist | glide -->
+<!-- build: 2026-12-31 20:12:32 (Africa/Cairo) | og-3.jpg (281KB, new name for WhatsApp) | finale song instant on tap | big heart reveals finale | share title | footer spacing/glow | lighter page + guard + reload restore | heart empty+intro | playlist | glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 20:06:48">
+<meta name="build" content="2026-12-31 20:12:32">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -187,8 +187,8 @@ const CONFIG = {
 <meta property="og:description" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
 <meta property="og:url" content="https://abdoeltorky611.github.io/mariamty/">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:image" content="https://abdoeltorky611.github.io/mariamty/og-2.jpg">
-<meta property="og:image:secure_url" content="https://abdoeltorky611.github.io/mariamty/og-2.jpg">
+<meta property="og:image" content="https://abdoeltorky611.github.io/mariamty/og-3.jpg">
+<meta property="og:image:secure_url" content="https://abdoeltorky611.github.io/mariamty/og-3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1394">
 <meta property="og:image:height" content="1600">
@@ -196,7 +196,7 @@ const CONFIG = {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="الى مريومة قلبى 🥹♥️">
 <meta name="twitter:description" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
-<meta name="twitter:image" content="https://abdoeltorky611.github.io/mariamty/og-2.jpg">
+<meta name="twitter:image" content="https://abdoeltorky611.github.io/mariamty/og-3.jpg">
 <meta name="description" content="لمن لا تكفيه عبارةُ كلّ عام وأنتِ بخير">
 <meta name="robots" content="noindex">
 <title>الى مريومة قلبى 🥹♥️</title>
@@ -1882,17 +1882,33 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     solo(el);                       // الخلفية بتقف طول ما أغنية الخاتمة شغالة
   }
 
+  // تحميل استباقى هادى لأغنية الخاتمة لما يقرّب من القلب (عشان تبدأ لحظة اللمس)
+  function warmFinale() {
+    var el = finaleAudio, want = (CONFIG.finaleSong || '').trim();
+    if (!el || !want || el.getAttribute('data-src') === want) return;
+    el.setAttribute('data-src', want);
+    el.preload = 'auto';
+    el.src = want;
+    try { el.load(); } catch (e) {}
+  }
+
   function setupFinale() {
     var cta = $('#heartCta'), finale = $('#finale'), txt = $('#heartCtaText');
     if (txt) txt.textContent = CONFIG.heartCta || '';
     if (!cta || !finale) return;
+    if ('IntersectionObserver' in window) {
+      var pio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { warmFinale(); pio.disconnect(); } });
+      }, { rootMargin: '250% 0px' });
+      pio.observe(cta);
+    }
     cta.addEventListener('click', function () {
       try { cta.blur(); } catch (e) {}
       if (!finale.hidden) return;              // بتتفتح مرة واحدة ومش بتتقفل
+      startFinaleSong();                       // الصوت يبدأ فوراً قبل أى شغل تخطيط
       finale.hidden = false;
       cta.classList.add('done');
       if (typeof window.__fitFoot === 'function') { try { window.__fitFoot(); } catch (e) {} }
-      startFinaleSong();
     });
   }
 
