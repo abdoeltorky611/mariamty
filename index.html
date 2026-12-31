@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:27:05 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3, 3-line greeting, scrim, bg stops after letter, messages 1-4 -->
+<!-- build: 2026-12-31 16:29:10 (Africa/Cairo) | lock7 sliding, since 2026-08-25, moon=song3 preload, bg playlist song1+song2, scrim, messages 1-4, star disc -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:27:05">
+<meta name="build" content="2026-12-31 16:29:10">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -114,7 +114,8 @@ const CONFIG = {
   // مسارات الملفات: حطّ الملفات في نفس فولدر index.html واكتب اسمها هنا.
   // لو ملف مش موجود، الصفحة مش بتتكسر: الزرار بيفضل مكانه وبيحصل ولا حاجة.
 
-  bgMusic: 'music/song1.mp3',   // موسيقى الخلفية (زرار الصوت فوق على الشمال)
+  bgMusic: 'music/song1.mp3',   // موسيقى الخلفية 1 (زرار الصوت فوق على الشمال)
+  bgMusic2: 'music/song2.mp3',  // موسيقى الخلفية 2 — بتشتغل لوحدها بعد ما الأولى تخلص
   musicPath: 'music/song3.m4a', // أغنية سكشن القمر (الأغنية الطويلة)
   extraMusic: 'music/song2.mp3',// الأغنية التالتة (بتشتغل لما حد يدوس على الزرار)
   extraLabel: 'دوسي هنا',       // الكلام اللي مكتوب على زرار الأغنية التالتة ← بدّله
@@ -315,13 +316,25 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   max-width:24ch;min-height:3.8em;display:flex;align-items:center;justify-content:center;
   transition:opacity .45s ease,transform .45s ease;padding:0 4px}
 .caption.swap{opacity:0;transform:translateY(8px)}
-.disc{position:absolute;right:0;top:1%;width:clamp(30px,8.4vw,36px);aspect-ratio:1;border-radius:50%;
+.disc{position:absolute;right:0;top:1%;width:clamp(34px,9.4vw,40px);aspect-ratio:1;border-radius:50%;
   display:grid;place-items:center;z-index:4;
-  background:radial-gradient(circle at 35% 30%,#f6e8c6,#c6a05e 62%,#8d6f45);
-  box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 20px rgba(216,178,122,.35);
-  transition:transform .25s,box-shadow .3s}
+  background:radial-gradient(circle at 34% 28%,#4a2f16,#241407 62%,#120a04);
+  border:1px solid rgba(242,220,174,.65);
+  box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(242,220,174,.5);
+  transition:transform .25s;
+  animation:discPulse 2.6s ease-in-out infinite}
 .disc:active{transform:scale(.9)}
-.disc svg{width:52%;height:52%;color:#241108}
+.disc svg{width:66%;height:66%;color:#fff4da;
+  filter:drop-shadow(0 0 3px rgba(255,246,226,.95)) drop-shadow(0 0 9px rgba(242,220,174,.75));
+  animation:discTwinkle 2.6s ease-in-out infinite}
+@keyframes discPulse{
+  0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 0 rgba(242,220,174,.55),0 0 16px rgba(242,220,174,.45)}
+  50%{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 8px rgba(242,220,174,0),0 0 34px rgba(242,220,174,.95)}
+}
+@keyframes discTwinkle{
+  0%,100%{transform:scale(1) rotate(0deg);opacity:.92}
+  50%{transform:scale(1.14) rotate(9deg);opacity:1}
+}
 .burst{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
 .sky.done .burst{opacity:1}
 .burst i{position:absolute;left:50%;top:50%;width:2px;height:2px;border-radius:50%;background:#fff3d8;
@@ -532,7 +545,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
         </svg>
         <div class="burst" id="burst"></div>
         <button class="disc" id="disc" aria-label="كمّلي">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l1.5 6.1 6.1 1.5-6.1 1.5L12 17.8l-1.5-6.1L4.4 10.2l6.1-1.5z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l2.95 6.2 6.75.92-4.9 4.72 1.2 6.72L12 17.6l-6 3.16 1.2-6.72-4.9-4.72 6.75-.92z"/></svg>
         </button>
       </div>
       <p class="caption" id="caption"></p>
@@ -584,8 +597,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.9 6.6 4.5 10.2 11.1 11.1C16.5 12 12.9 15.6 12 22.2 11.1 15.6 7.5 12 .9 11.1 7.5 10.2 11.1 6.6 12 0z"/></svg>
 </div>
 
-<audio id="bgAudio" loop preload="none" playsinline></audio>
-<audio id="audio" preload="none" playsinline></audio>
+<audio id="bgAudio" preload="none" playsinline></audio>
+<audio id="audio" preload="metadata" playsinline></audio>
 <audio id="extraAudio" preload="none" playsinline></audio>
 <script>
 (function () {
@@ -1234,11 +1247,27 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     $('#tNow').textContent = '0:00';
   }
 
+  function primeAudio() {
+    if (!hasAudio) return;
+    if (audio.readyState < 1) { try { audio.load(); } catch (e) {} }
+  }
+
   function setupAudio() {
     audio.src = CONFIG.musicPath;
-    audio.addEventListener('loadedmetadata', function () {
-      if (isFinite(audio.duration)) $('#tTotal').textContent = fmt(audio.duration);
-    });
+    var setTotal = function () {
+      if (isFinite(audio.duration) && audio.duration > 0) $('#tTotal').textContent = fmt(audio.duration);
+    };
+    audio.addEventListener('loadedmetadata', setTotal);
+    audio.addEventListener('durationchange', setTotal);
+    audio.addEventListener('canplay', setTotal);
+    // لو المتصفح مأجّل تحميل الملف، بنحمّله أول ما سكشن الأغنية يقرب
+    if ('IntersectionObserver' in window && songEl) {
+      var pio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { primeAudio(); pio.disconnect(); } });
+      }, { rootMargin: '160% 0px' });
+      pio.observe(songEl);
+    }
+    setTimeout(function () { if (!isFinite(audio.duration)) primeAudio(); }, 2500);
     audio.addEventListener('timeupdate', function () {
       var d = audio.duration;
       if (isFinite(d) && d > 0) setProgress(audio.currentTime / d, audio.currentTime);
@@ -1299,20 +1328,34 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       bgAutoStopped = true;
       bgFadeTo(0, function () {
         if (!bgAutoStopped) return;
-        try { bgAudio.pause(); bgAudio.currentTime = 0; } catch (e) {}
+        try { bgAudio.pause(); bgAudio.currentTime = 0; bgSet(0); } catch (e) {}
       });
     } else if (!past && bgAutoStopped) {
       bgAutoStopped = false;
-      try { bgAudio.volume = 0; } catch (e) {}
+      try { bgSet(0); bgAudio.currentTime = 0; bgAudio.volume = 0; } catch (e) {}
       var pr = bgAudio.play();
       if (pr && pr.catch) pr.catch(function () {});
       bgFadeTo(1);
     }
   }
 
+  var bgList = [CONFIG.bgMusic, CONFIG.bgMusic2].filter(function (x) { return !!x; });
+  var bgIdx = 0;
+  function bgSet(i) { bgIdx = i; if (bgList[i]) bgAudio.src = bgList[i]; }
+
   function setupBg() {
     var btn = $('#sound');
-    bgAudio.src = CONFIG.bgMusic;
+    bgSet(0);
+
+    // بلاي ليست الخلفية: أول ما الأغنية تخلص، اللي بعدها بتشتغل على طول
+    bgAudio.addEventListener('ended', function () {
+      if (bgAutoStopped) return;
+      if (bgIdx + 1 < bgList.length) {
+        bgSet(bgIdx + 1);
+        var pr2 = bgAudio.play();
+        if (pr2 && pr2.catch) pr2.catch(function () {});
+      }
+    });
     bgLetterEl = document.querySelector('.letter');
     btn.classList.add('off');
     btn.setAttribute('aria-pressed', 'false');
@@ -1333,7 +1376,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
         bgAudio.pause();
         return;
       }
-      bgUserPaused = false; bgAutoStopped = false; bgManual = bgIsPast();
+      bgUserPaused = false;
+      if (bgAutoStopped) { bgAutoStopped = false; try { bgSet(0); bgAudio.currentTime = 0; } catch (e) {} }
+      bgManual = bgIsPast();
       if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
       try { bgAudio.volume = 1; } catch (e) {}
       var pr = bgAudio.play();
