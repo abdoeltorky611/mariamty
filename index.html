@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 20:12:32 (Africa/Cairo) | og-3.jpg (281KB, new name for WhatsApp) | finale song instant on tap | big heart reveals finale | share title | footer spacing/glow | lighter page + guard + reload restore | heart empty+intro | playlist | glide -->
+<!-- build: 2026-12-31 20:21:18 (Africa/Cairo) | hero note | preload warm-up | fast-scroll painted | guard 1500 | og-3 | finale song | big heart | playlist | glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 20:12:32">
+<meta name="build" content="2026-12-31 20:21:18">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -27,6 +27,13 @@ const CONFIG = {
   dateText: '01 Jan 2027',    // التاريخ اللي بيتكتب بشكل كبير
   // التلات سطور اللي تحت التاريخ — كل سطر لوحده، ولو عايز تزوّد سطر زوّد \n وبعده الكلام
   dateGreeting: 'أَحبكِ فى ختام ديسمبر وأحبكِ في بداية يناير، وأحبك حتى نهاية العمر 🥹🥰♥️\nروح قلبى وبحبك يا مريومتى 🥹😘\nوكل سنة وانت معايا وجمبى 💞',
+  // المقطع الصغير اللي تحت سطر الحب (فوق عدّاد بدايتنا) — كل سطر في اللستة بيظهر لوحده ورا التاني
+  heroNote: [
+    'فى اخر ساعات عام ٢٠٢٦ بقول:',
+    'أحبك وأعشقك',
+    'ولن أتخلى عنك',
+    'أبداً',
+  ],
 
   /* ── عدّاد "بدايتنا" ──────────────────────────────────────────────────── */
   sinceTitle: 'بدايتنا',      // عنوان السكشن
@@ -283,6 +290,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter 1s cubic-bezier(.2,.7,.2,1);
   transition-delay:var(--d,0ms);will-change:opacity,transform}
 [data-reveal].in{opacity:1;transform:none;filter:none}
+html.fast [data-reveal]{transition:none !important;filter:none !important;transform:none !important}
 
 /* ---------- hero ---------- */
 .hero{min-height:100vh;min-height:100svh;padding-top:12vh;padding-bottom:12vh}
@@ -299,6 +307,12 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   margin-top:10px;line-height:1.8;letter-spacing:.01em;text-shadow:0 0 26px rgba(216,178,122,.25);
   white-space:pre-line;max-width:33ch;margin-inline:auto;text-wrap:balance;
 }
+/* المقطع الصغير فى الهيرو (بين سطر الحب وعدّاد بدايتنا) */
+.hero-note{margin-top:clamp(20px,5.6vw,32px);display:flex;flex-direction:column;align-items:center;gap:2px;
+  width:100%;max-width:32ch;margin-inline:auto;text-align:center}
+.hero-note p{margin:0;font-family:var(--f-disp);font-size:calc(clamp(13px,3.75vw,16px) * var(--ts));
+  line-height:1.9;color:#e7d9c2;letter-spacing:.01em;text-shadow:0 0 20px rgba(216,178,122,.16)}
+.hero-note p:first-child{color:var(--gold2)}
 .cue{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:50%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.55;transition:opacity .6s}
 .cue span{font-size:calc(10.5px * var(--ts));letter-spacing:.22em;color:var(--muted);font-family:var(--f-ui);font-weight:300}
@@ -595,6 +609,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     <div class="hero-inner">
       <div class="date-line" data-reveal id="dateLine"></div>
       <div class="date-sub" data-reveal style="--d:180ms" id="dateGreeting"></div>
+      <div class="hero-note" id="heroNote"></div>
     </div>
   </section>
 
@@ -871,7 +886,6 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     var foot = host.closest ? host.closest('.foot') : host.parentElement;
     var started = false;
     function start() {
-      $$('img[loading="lazy"]', host).forEach(function (im) { im.loading = 'eager'; });
       scheduleDur();
       if (started) return;
       started = true;
@@ -879,7 +893,25 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       setTimeout(function () { if (foot) foot.classList.add('mqgo'); }, 700);
     }
     // بتبدأ فوراً من غير أى مراقب للسكرول — مش بتلمس ارتفاع ولا موضع الصفحة
+    window.__marqueeStart = start;
     start();
+  }
+
+  // المقطع الصغير اللي بين سطر الحب وعدّاد بدايتنا: كل سطر بيظهر لوحده
+  function buildHeroNote() {
+    var box = $('#heroNote');
+    if (!box) return;
+    box.innerHTML = '';
+    var lines = (CONFIG.heroNote || []).filter(function (x) { return String(x).trim() !== ''; });
+    if (!lines.length) { box.hidden = true; return; }
+    box.hidden = false;
+    lines.forEach(function (txt, i) {
+      var p = document.createElement('p');
+      p.setAttribute('data-reveal', '');
+      p.style.setProperty('--d', (300 + i * 120) + 'ms');
+      p.textContent = txt;
+      box.appendChild(p);
+    });
   }
 
   // البلوك الصغير فى آخر الصفحة: كل سطر بيظهر لوحده مع السكرول، وكل سطر على سطر واحد
@@ -920,6 +952,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
     $('#dateLine').textContent = CONFIG.dateText;
     $('#dateGreeting').textContent = CONFIG.dateGreeting;
+    buildHeroNote();
 
     $('#sinceTitle').textContent = CONFIG.sinceTitle;
     $('#sincePrefix').textContent = CONFIG.sincePrefix;
@@ -1645,8 +1678,40 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       if (guardFixing) { guardFixing = false; guardLast = window.pageYOffset || 0; return; }
       if (glideRaf) { guardLast = window.pageYOffset || 0; return; }
       var y = window.pageYOffset || 0, d = y - guardLast;
-      if (d < -400) { guardFixing = true; window.scrollTo(0, guardLast); return; }
+      if (d < -1500) { guardFixing = true; window.scrollTo(0, guardLast); return; }   // قفزة أكبر من شاشة ونص = مش من إيده
       guardLast = y;
+    }, { passive: true });
+    // لو بينزل بسرعة: المحتوى يظهر فوراً بدل ما البطاقة تبان فاضية
+    function revealNear(up, down) {
+      var vh = window.innerHeight, list = $$('[data-reveal]');
+      up = up || 0.5; down = down || 1.5;
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el.classList.contains('in')) continue;
+        var r = el.getBoundingClientRect();
+        if (r.bottom > -vh * up && r.top < vh * down) el.classList.add('in');
+      }
+    }
+
+    var vLast = 0, vLastT = 0, fastTimer = 0, lastNear = 0;
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || 0, t = performance.now();
+      if (vLastT) {
+        var dt = t - vLastT, dy = Math.abs(y - vLast);
+        if (dy > 220 || (dt > 0 && dy / dt > 1.2)) {
+          if (!document.documentElement.classList.contains('fast')) {
+            document.documentElement.classList.add('fast');
+            revealNear();
+          } else if (t - lastNear > 90) { revealNear(); }
+          lastNear = t;
+          clearTimeout(fastTimer);
+          fastTimer = setTimeout(function () {
+            revealNear(2.5, 2.5);                      // نثبّت اللي حواليه قبل ما نشيل الكلاس
+            document.documentElement.classList.remove('fast');
+          }, 280);
+        }
+      }
+      vLast = y; vLastT = t;
     }, { passive: true });
 
     var toggle = function () {
@@ -1929,6 +1994,73 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
      11) السكرول — مفيش أى listener للسكرول فى الصفحة كلها
      ========================================================= */
   /* =========================================================
+     11ب) تحميل مسبق هادى: بنستغل وقت كتابة الكود ووقت قراءة الرسايل
+     ========================================================= */
+  var warmedLock = false, warmedLetters = false;
+
+  function idle(fn) {
+    if ('requestIdleCallback' in window) { requestIdleCallback(function () { fn(); }, { timeout: 1500 }); }
+    else setTimeout(fn, 90);
+  }
+
+  function warmAudio(el, src) {
+    if (!el || !src) return;
+    if (el.getAttribute('data-warm') === src) return;
+    el.setAttribute('data-warm', src);
+    if (el.getAttribute('data-src') !== src) { el.setAttribute('data-src', src); el.src = src; }
+    el.preload = 'auto';
+    try { el.load(); } catch (e) {}
+  }
+
+  // وقت كتابة رمز الدخول: الخطوط + أغنية الخلفية + أغنية الخاتمة
+  function warmLock() {
+    if (warmedLock) return;
+    warmedLock = true;
+    idle(function () {
+      try {
+        if (document.fonts && document.fonts.load) {
+          ['400 16px Amiri', '700 16px Amiri', '200 16px "IBM Plex Sans Arabic"', '300 16px "IBM Plex Sans Arabic"',
+           '400 16px "IBM Plex Sans Arabic"', '500 16px "IBM Plex Sans Arabic"', '300 16px "Cormorant Garamond"',
+           '400 16px "Cormorant Garamond"', '500 16px "Cormorant Garamond"', '400 16px Cinzel', '500 16px Cinzel']
+            .forEach(function (f) { try { document.fonts.load(f); } catch (e) {} });
+        }
+      } catch (e) {}
+      warmAudio(bgAudio, (CONFIG.bgTracks && CONFIG.bgTracks[0]) || '');
+      warmAudio(finaleAudio, CONFIG.finaleSong || '');
+    });
+  }
+
+  // وقت قراءة الرسايل: أغنية القمر + صور الفوتر (تحميل وفكّ ترميز)
+  function warmLetters() {
+    if (warmedLetters) return;
+    warmedLetters = true;
+    idle(function () {
+      warmAudio(audio, CONFIG.musicPath || '');
+      var ims = $$('.foot-photos img');
+      ims.forEach(function (im) { im.loading = 'eager'; });
+      ims.forEach(function (im) {
+        if (im.decode) { var pr = im.decode(); if (pr && pr.catch) pr.catch(function () {}); }
+      });
+      if (typeof window.__marqueeStart === 'function') { try { window.__marqueeStart(); } catch (e) {} }
+    });
+  }
+
+  function setupWarm() {
+    var fired = false;
+    var once = function () { if (fired) return; fired = true; warmLock(); };
+    document.addEventListener('pointerdown', once, { passive: true });
+    document.addEventListener('keydown', once);
+    setTimeout(once, 1600);
+    var firstLetter = document.querySelector('.letter');
+    if (firstLetter && 'IntersectionObserver' in window) {
+      var lio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { warmLetters(); lio.disconnect(); } });
+      }, { rootMargin: '160% 0px' });
+      lio.observe(firstLetter);
+    } else { warmLetters(); }
+  }
+
+  /* =========================================================
      12) التشغيل
      ========================================================= */
   var resizeTimer = null;
@@ -1969,6 +2101,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     setupBg();
     setupStar();
     setupFinale();
+    setupWarm();
 
     renderSky(0);
     startCounter();
