@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:35:08 (Africa/Cairo) | autoplay bg + first-gesture start, playlist song1+song2, stop after message 1, moon=song3, messages 1-4, star disc -->
+<!-- build: 2026-12-31 16:36:42 (Africa/Cairo) | autoplay bg, gapless song1->song2, stop after message 1, moon=song3, messages 1-4, star disc -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:35:08">
+<meta name="build" content="2026-12-31 16:36:42">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -597,7 +597,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.9 6.6 4.5 10.2 11.1 11.1C16.5 12 12.9 15.6 12 22.2 11.1 15.6 7.5 12 .9 11.1 7.5 10.2 11.1 6.6 12 0z"/></svg>
 </div>
 
-<audio id="bgAudio" preload="none" playsinline></audio>
+<audio id="bgAudio" preload="auto" playsinline></audio>
+<audio id="bgAudio2" preload="auto" playsinline></audio>
 <audio id="audio" preload="metadata" playsinline></audio>
 <audio id="extraAudio" preload="none" playsinline></audio>
 <script>
@@ -1289,29 +1290,44 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   /* =========================================================
      10) موسيقى الخلفية + الأغنية التالتة
      ========================================================= */
-  var bgAudio = $('#bgAudio'), extraAudio = $('#extraAudio');
+  var bgAudio = $('#bgAudio'), bgAudio2 = $('#bgAudio2'), extraAudio = $('#extraAudio');
+  var bgPlayers = [bgAudio, bgAudio2];
 
   // لو أكتر من حاجة اشتغلت، نوقف التانية عشان ما يبقاش في صوتين مع بعض
   function solo(keep) {
-    [bgAudio, audio, extraAudio].forEach(function (el) {
+    [bgAudio, bgAudio2, audio, extraAudio].forEach(function (el) {
       if (el && el !== keep && !el.paused) { try { el.pause(); } catch (e) {} }
     });
   }
 
   var bgFadeTimer = null, bgUserPaused = false, bgAutoStopped = false, bgManual = false, bgLetterEl = null;
+  var bgList = [CONFIG.bgMusic, CONFIG.bgMusic2].filter(function (x) { return !!x; });
+  var bgIdx = 0;
+  function bgCur() { return bgPlayers[bgIdx] || bgAudio; }
+  function bgAnyPlaying() {
+    return bgPlayers.some(function (el) { return el && !el.paused; });
+  }
 
   function bgFadeTo(to, done) {
     if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
-    var from = bgAudio.volume, steps = 20, i = 0;
+    var from = bgCur().volume, steps = 20, i = 0;
     bgFadeTimer = setInterval(function () {
       i++;
       var v = from + (to - from) * (i / steps);
-      try { bgAudio.volume = Math.max(0, Math.min(1, v)); } catch (e) {}
-      if (i >= steps) {
-        clearInterval(bgFadeTimer); bgFadeTimer = null;
-        if (done) done();
-      }
+      try { bgCur().volume = Math.max(0, Math.min(1, v)); } catch (e) {}
+      if (i >= steps) { clearInterval(bgFadeTimer); bgFadeTimer = null; if (done) done(); }
     }, 50);
+  }
+
+  function bgStopAll(rewind) {
+    bgPlayers.forEach(function (el) {
+      if (!el) return;
+      try { el.pause(); if (rewind) el.currentTime = 0; } catch (e) {}
+    });
+    if (rewind) {
+      bgIdx = 0;
+      bgPlayers.forEach(function (el) { if (el) { try { el.volume = 1; } catch (e) {} } });
+    }
   }
 
   // موسيقى الخلفية بتقف بعد آخر سكشن الرسالة (أو ترجع لو رجع لفوق)
@@ -1324,56 +1340,63 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   function bgScrollCheck() {
     if (!bgLetterEl || bgManual) return;
     var past = bgIsPast();
-    if (past && !bgAutoStopped && !bgAudio.paused) {
+    if (past && !bgAutoStopped && bgAnyPlaying()) {
       bgAutoStopped = true;
-      bgFadeTo(0, function () {
-        if (!bgAutoStopped) return;
-        try { bgAudio.pause(); bgAudio.currentTime = 0; bgSet(0); } catch (e) {}
-      });
+      bgFadeTo(0, function () { if (bgAutoStopped) bgStopAll(true); });
     } else if (!past && bgAutoStopped && !bgUserPaused) {
       bgAutoStopped = false;
-      try { bgSet(0); bgAudio.currentTime = 0; bgAudio.volume = 0; } catch (e) {}
+      bgIdx = 0;
+      try { bgAudio.currentTime = 0; bgAudio.volume = 0; } catch (e) {}
       var pr = bgAudio.play();
       if (pr && pr.catch) pr.catch(function () {});
       bgFadeTo(1);
     }
   }
 
-  var bgList = [CONFIG.bgMusic, CONFIG.bgMusic2].filter(function (x) { return !!x; });
-  var bgIdx = 0;
-  function bgSet(i) { bgIdx = i; if (bgList[i]) bgAudio.src = bgList[i]; }
-
   function setupBg() {
     var btn = $('#sound');
-    bgSet(0);
-
-    // بلاي ليست الخلفية: أول ما الأغنية تخلص، اللي بعدها بتشتغل على طول
-    bgAudio.addEventListener('ended', function () {
-      if (bgAutoStopped) return;
-      if (bgIdx + 1 < bgList.length) {
-        bgSet(bgIdx + 1);
-        var pr2 = bgAudio.play();
-        if (pr2 && pr2.catch) pr2.catch(function () {});
-      }
-    });
+    bgAudio.src = CONFIG.bgMusic;
+    if (bgAudio2 && CONFIG.bgMusic2) {
+      bgAudio2.src = CONFIG.bgMusic2;
+      try { bgAudio2.load(); } catch (e) {}   // تسخين الأغنية التانية من الأول
+    }
     bgLetterEl = document.querySelector('.letter');
     btn.classList.add('off');
     btn.setAttribute('aria-pressed', 'false');
 
-    bgAudio.addEventListener('play', function () {
-      btn.classList.remove('off');
-      btn.setAttribute('aria-pressed', 'true');
-      solo(bgAudio);
+    bgPlayers.forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('play', function () {
+        btn.classList.remove('off');
+        btn.setAttribute('aria-pressed', 'true');
+        solo(el);
+      });
+      el.addEventListener('pause', function () {
+        if (!bgAnyPlaying()) { btn.classList.add('off'); btn.setAttribute('aria-pressed', 'false'); }
+      });
     });
-    bgAudio.addEventListener('pause', function () {
-      btn.classList.add('off');
-      btn.setAttribute('aria-pressed', 'false');
+
+    // انتقال من غير أي سكوت: التانية محمّلة وجاهزة، بتشتغل في نفس لحظة ما الأولى تخلص
+    bgAudio.addEventListener('ended', function () {
+      if (bgAutoStopped || !bgAudio2 || !CONFIG.bgMusic2) return;
+      bgIdx = 1;
+      try { bgAudio2.currentTime = 0; bgAudio2.volume = 1; } catch (e) {}
+      var pr2 = bgAudio2.play();
+      if (pr2 && pr2.catch) pr2.catch(function () {});
+    });
+    // قبل آخر 10 ثواني من الأولى، نتأكد إن التانية جاهزة فعلاً
+    bgAudio.addEventListener('timeupdate', function () {
+      if (!bgAudio2 || !CONFIG.bgMusic2 || !isFinite(bgAudio.duration)) return;
+      if (bgAudio.duration - bgAudio.currentTime < 10 && bgAudio2.readyState < 2) {
+        try { bgAudio2.load(); } catch (e) {}
+      }
     });
 
     // بنحاول نشغّلها أول ما الصفحة تفتح، ولو المتصفح رفض نمسك أول لمسة/دوسة
     var gestureBound = false;
     function bgStartSoft() {
-      if (bgUserPaused || !bgAudio.paused) return;
+      if (bgUserPaused || bgAnyPlaying()) return;
+      bgIdx = 0;
       try { bgAudio.volume = 1; } catch (e) {}
       var pr0 = bgAudio.play();
       if (pr0 && pr0.catch) pr0.catch(function () { bgWaitGesture(); });
@@ -1387,9 +1410,9 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
         document.removeEventListener('touchstart', fire, true);
         document.removeEventListener('keydown', fire, true);
         gestureBound = false;
-        if (bgUserPaused || bgAutoStopped) return;
-        try { bgAudio.volume = 1; } catch (e) {}
-        var pr = bgAudio.play();
+        if (bgUserPaused || bgAutoStopped || bgAnyPlaying()) return;
+        try { bgCur().volume = 1; } catch (e) {}
+        var pr = bgCur().play();
         if (pr && pr.catch) pr.catch(function () {});
       };
       document.addEventListener('pointerdown', fire, true);
@@ -1398,17 +1421,17 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     }
 
     btn.addEventListener('click', function () {
-      if (!bgAudio.paused) {
+      if (bgAnyPlaying()) {
         bgUserPaused = true; bgAutoStopped = false; bgManual = true;
-        bgAudio.pause();
+        bgStopAll(false);
         return;
       }
       bgUserPaused = false;
-      if (bgAutoStopped) { bgAutoStopped = false; try { bgSet(0); bgAudio.currentTime = 0; } catch (e) {} }
+      if (bgAutoStopped) { bgAutoStopped = false; bgIdx = 0; try { bgAudio.currentTime = 0; } catch (e) {} }
       bgManual = bgIsPast();
       if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
-      try { bgAudio.volume = 1; } catch (e) {}
-      var pr = bgAudio.play();
+      try { bgCur().volume = 1; } catch (e) {}
+      var pr = bgCur().play();
       if (pr && pr.catch) pr.catch(function () { btn.classList.add('off'); });
     });
 
