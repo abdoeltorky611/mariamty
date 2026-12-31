@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:23:08 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3, 3-line greeting -->
+<!-- build: 2026-12-31 16:26:23 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3, 3-line greeting, scrim, bg stops after letter, messages 1-3 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:23:08">
+<meta name="build" content="2026-12-31 16:26:23">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -48,6 +48,39 @@ const CONFIG = {
     'كل سنة وأنتي حبيبتي وصاحبتي وبيتي.',
   ],
   letterSign: 'بحبك ❤️',      // السطر الأخير في الكارت (التوقيع)
+
+  // الرسالة التانية (سكشن لوحده بعد الرسالة الأولى) — كل سطر = فقرة، والسطر الفاضي بيعمل مسافة
+  message2: [
+    'بصى أنا مش هقولك إنك أحلى واحدة فى الدنيا (لان دى حقائق مثبتة مفهاش نقاش ) أنا هقولك إنك الوحيدة اللى بتخلينى أنسى أنا كنت بفكر فى إيه أول ما تيجى فى بالى . فيكى حاجة بتشدنى ليكى من غير أى مجهود منك، ويمكن أكتر حاجة بحبها إني مش محتاج سبب عشان أختارك كل مرة .',
+    'أنا بس عايزك بكل تفاصيلك، حتى التفاصيل اللي إنت نفسك مش بتحبيها',
+    'ومعلش لو انا غيرتى عليكى تقيلة حبة بس دا والله عشان بحبك جامد وعايزك ليا لوحدى ومش عايز اى حد يشوف منك حاجة حلوة',
+    'وعشان فاهم تفكيرهم ودماغهم وبصتهم للوحدة',
+    '',
+    'انت احلى صدفة حصلتى واحلى حب فى حياتى يكتكوتة قلبى وعمرى انت يروح القلب',
+    'بعشقك بعشقك بعشقك',
+    'مش بحبك حب عادى لا 🥹♥️',
+    '',
+    'خلصت سنة عرفتك فيها وداخلين على سنة هنقضى فيها ومن بعدها عمرنا كله سوا باذن الله',
+    'يحياة قلبى انت يقطتى وبنوتى حبيبتى 🥰😚♥️',
+    'بحبك يا مراتى وام عيالى المستقبلية 🥹🥰♥️',
+  ],
+
+  // الرسالة التالتة (سكشن لوحده بعد التانية) — كل سطر زي ما هو، والسطر الفاضي بيفصل بين الفقرات
+  message3: [
+    'بين يديك يبتدى عامي،',
+    'وبين ذراعيك أريد أن أعيش أعوامي كلها.',
+    '',
+    'ومع بداية عام ٢٠٢٧، لا أتمنى من الدنيا سوى أن تبقى بجانبي،',
+    'وأن نمضي أعوامنا معًا، نصنع ذكريات لا تُنسى، ونعيش حبًا',
+    'لا تغيّره الأيام ولا تطفئه السنين.',
+    '',
+    'أريدك في كل أعوامي القادمة، في أفراحي وأيامي العادية، في بداياتي',
+    'ونهاياتي، أريد أن تكون أنت الحكاية التي لا أملّ من عيشها،',
+    'والوجهة التي يعود إليها قلبي دائمًا.',
+    '',
+    'كل عام وأنت أجمل أقداري، وكل عام ونحن معًا،',
+    'وأحبك أكثر مما مضى.',
+  ],
 
   /* ── النجوم ───────────────────────────────────────────────────────────── */
   starsTitle: 'شكراً؟',       // عنوان سكشن النجوم
@@ -145,7 +178,21 @@ main{position:relative;z-index:3}
 .sec-title{
   font-family:var(--f-disp);font-weight:700;font-size:clamp(26px,7.6vw,38px);
   color:var(--gold2);margin:0;line-height:1.5;letter-spacing:.01em;
-  text-shadow:0 0 34px rgba(216,178,122,.30);
+  text-shadow:0 2px 18px rgba(4,2,6,.92),0 0 30px rgba(4,2,6,.75),0 0 34px rgba(216,178,122,.18);
+}
+
+/* ---------- scrim: الكلام لازم يبان فوق أي إضاءة ---------- */
+.hero,.since,.song,.foot{
+  background-image:radial-gradient(64% 42% at 50% 50%,rgba(6,4,8,.74) 0%,rgba(6,4,8,.52) 48%,rgba(6,4,8,0) 76%);
+}
+.letter{
+  background-image:radial-gradient(62% 46% at 50% 54%,rgba(6,4,8,.80) 0%,rgba(6,4,8,.56) 52%,rgba(6,4,8,0) 80%);
+}
+.stars .sticky{
+  background-image:radial-gradient(66% 42% at 50% 52%,rgba(6,4,8,.72) 0%,rgba(6,4,8,.46) 50%,rgba(6,4,8,0) 78%);
+}
+.since-ymd,.caption,.song-name,.song-note,.foot small,.foot .mark,.card p,.since-from,.cue span{
+  text-shadow:0 2px 14px rgba(4,2,6,.88),0 0 26px rgba(4,2,6,.6);
 }
 .sec-sub{
   font-family:var(--f-disp);font-size:clamp(13.5px,4vw,17px);color:var(--muted);
@@ -215,9 +262,11 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
 /* ---------- letter ---------- */
 .letter{padding-top:14vh;padding-bottom:14vh}
+.letter2{padding-top:4vh;padding-bottom:14vh}
+.letter3{padding-top:2vh;padding-bottom:16vh}
 .card{position:relative;width:100%;max-width:520px;margin:clamp(24px,6vw,38px) auto 0;
   padding:clamp(22px,6.5vw,34px) clamp(18px,5.4vw,30px);border-radius:24px;
-  background:linear-gradient(168deg,rgba(66,36,30,.55),rgba(16,10,12,.78));
+  background:linear-gradient(168deg,rgba(56,30,26,.80),rgba(12,8,10,.93));
   border:1px solid rgba(216,178,122,.15);
   box-shadow:0 26px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.045);
   backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
@@ -226,6 +275,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .card p{position:relative;font-family:var(--f-disp);font-size:clamp(16px,4.5vw,19.5px);
   line-height:2.15;text-align:center;color:#f1e7d9;margin:0 0 clamp(20px,5.4vw,28px);letter-spacing:.005em}
 .card p:last-child{margin-bottom:0}
+.card p.gap{height:clamp(8px,2.4vw,14px);margin:0;line-height:0;font-size:0}
+.card p.block{white-space:pre-line}
 .card p.sig{color:var(--gold2);font-size:clamp(17px,4.8vw,21px)}
 
 /* ---------- constellation ---------- */
@@ -290,7 +341,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .orbit .dot{position:absolute;top:-2px;left:50%;width:8px;height:8px;border-radius:50%;
   margin-left:-4px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.9),0 0 22px rgba(242,220,174,.7)}
 .song-name{font-family:var(--f-disp);font-size:clamp(19px,5.4vw,24px);color:var(--gold2);margin:0;
-  line-height:1.8;text-shadow:0 0 26px rgba(216,178,122,.3)}
+  line-height:1.8;text-shadow:0 2px 16px rgba(4,2,6,.9),0 0 26px rgba(216,178,122,.22)}
 .bar{position:relative;width:min(82vw,330px);height:2px;border-radius:2px;margin:clamp(16px,4.5vw,22px) 0 8px;
   background:rgba(255,255,255,.13);overflow:hidden;direction:rtl}
 .bar .fill{position:absolute;top:0;right:0;bottom:0;width:0%;
@@ -427,6 +478,16 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     <div class="card" id="letterCard"></div>
   </section>
 
+  <!-- 3b. الرسالة التانية -->
+  <section class="letter letter2">
+    <div class="card" id="msg2Card"></div>
+  </section>
+
+  <!-- 3c. الرسالة التالتة -->
+  <section class="letter letter3">
+    <div class="card" id="msg3Card"></div>
+  </section>
+
   <!-- 4. النجوم -->
   <section class="stars" id="stars">
     <div class="sticky">
@@ -554,17 +615,30 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   /* =========================================================
      2) فقرات الرسالة
      ========================================================= */
-  function buildLetter() {
-    var card = $('#letterCard');
-    var ps = CONFIG.letter.slice();
+  function buildCard(cardId, lines, merge) {
+    var card = $(cardId);
+    if (!card || !lines) return;
+    var ps = lines.slice();
+    if (merge) {
+      // السطور اللي ورا بعض بتتحوّل فقرة واحدة، والسطر الفاضي بيفصل بين الفقرات
+      var blocks = [], cur = [];
+      ps.forEach(function (txt) {
+        if (txt === '') { if (cur.length) { blocks.push(cur.join('\n')); cur = []; } }
+        else cur.push(txt);
+      });
+      if (cur.length) blocks.push(cur.join('\n'));
+      ps = blocks;
+    }
     ps.forEach(function (txt, i) {
       var p = document.createElement('p');
       p.setAttribute('data-reveal', '');
       p.style.setProperty('--d', (i * 110) + 'ms');
-      p.textContent = txt;
+      if (!txt) { p.className = 'gap'; p.setAttribute('aria-hidden', 'true'); }
+      if (merge) p.className = 'block';
+      p.textContent = txt || '';
       card.appendChild(p);
     });
-    if (CONFIG.letterSign) {
+    if (cardId === '#letterCard' && CONFIG.letterSign) {
       var s = document.createElement('p');
       s.className = 'sig';
       s.setAttribute('data-reveal', '');
@@ -572,6 +646,12 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       s.textContent = CONFIG.letterSign;
       card.appendChild(s);
     }
+  }
+
+  function buildLetter() {
+    buildCard('#letterCard', CONFIG.letter);
+    buildCard('#msg2Card', CONFIG.message2);
+    buildCard('#msg3Card', CONFIG.message3, true);
   }
 
   /* =========================================================
@@ -604,21 +684,21 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
     g.globalCompositeOperation = 'lighter';
     var rg = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-    rg.addColorStop(0, 'rgba(255,236,190,.88)');
-    rg.addColorStop(0.055, 'rgba(255,224,166,.62)');
-    rg.addColorStop(0.15, 'rgba(244,196,136,.36)');
-    rg.addColorStop(0.34, 'rgba(178,106,68,.17)');
-    rg.addColorStop(0.62, 'rgba(92,40,52,.085)');
+    rg.addColorStop(0, 'rgba(255,236,190,.48)');
+    rg.addColorStop(0.055, 'rgba(255,224,166,.33)');
+    rg.addColorStop(0.15, 'rgba(244,196,136,.21)');
+    rg.addColorStop(0.34, 'rgba(178,106,68,.11)');
+    rg.addColorStop(0.62, 'rgba(92,40,52,.06)');
     rg.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = rg;
     g.beginPath(); g.arc(cx, cy, R, 0, 6.284); g.fill();
 
-    for (var ci = 0; ci < 1500; ci++) {
+    for (var ci = 0; ci < 1100; ci++) {
       var cAng = Math.random() * 6.283;
-      var cR = Math.pow(Math.random(), 2) * R * 0.17;
+      var cR = Math.pow(Math.random(), 2) * R * 0.15;
       var cxp = cx + Math.cos(cAng) * cR, cyp = cy + Math.sin(cAng) * cR;
       var cs = Math.random() < 0.3 ? 1.6 : 0.9;
-      g.fillStyle = 'rgba(255,' + (222 + Math.floor(Math.random() * 30)) + ',' + (178 + Math.floor(Math.random() * 54)) + ',' + (0.22 + 0.55 * Math.random()).toFixed(3) + ')';
+      g.fillStyle = 'rgba(255,' + (222 + Math.floor(Math.random() * 30)) + ',' + (178 + Math.floor(Math.random() * 54)) + ',' + (0.10 + 0.28 * Math.random()).toFixed(3) + ')';
       g.fillRect(cxp, cyp, cs, cs);
     }
 
@@ -1169,9 +1249,51 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     });
   }
 
+  var bgFadeTimer = null, bgUserPaused = false, bgAutoStopped = false, bgManual = false, bgLetterEl = null;
+
+  function bgFadeTo(to, done) {
+    if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
+    var from = bgAudio.volume, steps = 20, i = 0;
+    bgFadeTimer = setInterval(function () {
+      i++;
+      var v = from + (to - from) * (i / steps);
+      try { bgAudio.volume = Math.max(0, Math.min(1, v)); } catch (e) {}
+      if (i >= steps) {
+        clearInterval(bgFadeTimer); bgFadeTimer = null;
+        if (done) done();
+      }
+    }, 50);
+  }
+
+  // موسيقى الخلفية بتقف بعد آخر سكشن الرسالة (أو ترجع لو رجع لفوق)
+  function bgIsPast() {
+    if (!bgLetterEl) return false;
+    return (window.pageYOffset + window.innerHeight * 0.35) >
+           (bgLetterEl.offsetTop + bgLetterEl.offsetHeight);
+  }
+
+  function bgScrollCheck() {
+    if (!bgLetterEl || bgManual) return;
+    var past = bgIsPast();
+    if (past && !bgAutoStopped && !bgAudio.paused) {
+      bgAutoStopped = true;
+      bgFadeTo(0, function () {
+        if (!bgAutoStopped) return;
+        try { bgAudio.pause(); bgAudio.currentTime = 0; } catch (e) {}
+      });
+    } else if (!past && bgAutoStopped) {
+      bgAutoStopped = false;
+      try { bgAudio.volume = 0; } catch (e) {}
+      var pr = bgAudio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      bgFadeTo(1);
+    }
+  }
+
   function setupBg() {
     var btn = $('#sound');
     bgAudio.src = CONFIG.bgMusic;
+    bgLetterEl = document.querySelector('.letter');
     btn.classList.add('off');
     btn.setAttribute('aria-pressed', 'false');
 
@@ -1186,7 +1308,14 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     });
 
     btn.addEventListener('click', function () {
-      if (!bgAudio.paused) { bgAudio.pause(); return; }
+      if (!bgAudio.paused) {
+        bgUserPaused = true; bgAutoStopped = false; bgManual = true;
+        bgAudio.pause();
+        return;
+      }
+      bgUserPaused = false; bgAutoStopped = false; bgManual = bgIsPast();
+      if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; }
+      try { bgAudio.volume = 1; } catch (e) {}
       var pr = bgAudio.play();
       if (pr && pr.catch) pr.catch(function () { btn.classList.add('off'); });
     });
@@ -1223,6 +1352,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(function () {
+      bgScrollCheck();
       scrollTicking = false;
       renderSky(skyProgress());
       var cue = $('#cue');
