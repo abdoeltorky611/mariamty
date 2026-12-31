@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 19:58:46 (Africa/Cairo) | player note line | share card title = الى مريومة قلبى 🥹♥️ + photo line desc | og-2 | footer spacing/glow | lighter page + guard + reload restore | heart empty+intro | song name | playlist | glide -->
+<!-- build: 2026-12-31 20:06:48 (Africa/Cairo) | big heart reveals the finale + plays music/finale.mp3 | closing card new opening | share title | og-2 | footer spacing/glow | lighter page + guard + reload restore | heart empty+intro | playlist | glide -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 19:58:46">
+<meta name="build" content="2026-12-31 20:06:48">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -154,7 +154,8 @@ const CONFIG = {
   // الخاتمة: كل سطر هنا بيظهر لوحده زي باقى الرسايل، وبتبقى كارت لوحده قبل سطر البوسة.
   // سيبها فاضية لحد ما النص ييجى — لو فاضية السكشن كله بيختفى ومش بيأثر على حاجة.
   closingLines: [
-    'وفى الختام ساظل اعشقك اللى النهاية',
+    'الجملة اللي نختم فيها السنة : حبيبى معايا وده كفاية',
+    'سأظل احبك',
     'ستظلين انت الوحيدة فى قلبى وانت ملكته وانت الكافية له',
     'انت اللى ساكنة الروح والقلب يعمرى انت',
     '',
@@ -169,6 +170,8 @@ const CONFIG = {
     'بحبك 💘',
   ],
   footerLine: 'بحبك يا مريومة 🥹♥️', // السطر اللي تحت الصور
+  heartCta: 'دوس عشان تشوف الخاتمة', // الكلام اللي مكتوب على القلب الكبير قبل الخاتمة
+  finaleSong: 'music/finale.mp3', // أغنية الخاتمة — سيبها فاضية يعنى نفس أغنية المشغل (أو اكتب مسار ملف تانى)
 };
 </script>
 <!-- ═══════════════════════════════════════════════════════════════════════════
@@ -340,6 +343,19 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 .letter3{padding-top:2vh;padding-bottom:14vh}
 .letter4{padding-top:2vh;padding-bottom:16vh}
 .foot .closing{width:100%;max-width:100%;margin-top:clamp(30px,9vw,60px)}
+/* الخاتمة مخفية تماماً لحد ما يتدوس على القلب */
+#finale{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3.4vw,22px);width:100%;max-width:100%}
+#finale[hidden]{display:none}
+.heart-cta{position:relative;display:block;width:min(66vw,272px);aspect-ratio:1;margin:clamp(30px,8vw,48px) auto clamp(6px,2vw,12px);
+  padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.heart-cta svg{position:absolute;inset:0;width:100%;height:100%;display:block;
+  filter:drop-shadow(0 18px 42px rgba(0,0,0,.62)) drop-shadow(0 0 30px rgba(216,178,122,.30));
+  transition:transform .18s ease}
+.heart-cta:active svg{transform:scale(.965)}
+.heart-cta .hcta{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:70%;
+  font-family:var(--f-disp);font-weight:700;line-height:1.5;text-align:center;color:#2a1206;
+  font-size:calc(clamp(13px,3.7vw,16px) * var(--ts));letter-spacing:.01em}
+.heart-cta.done{opacity:.92}
 .foot .closing[hidden]{display:none}
 .card{position:relative;width:100%;max-width:520px;margin:clamp(24px,6vw,38px) auto 0;
   padding:clamp(22px,6.5vw,34px) clamp(18px,5.4vw,30px);border-radius:24px;
@@ -677,12 +693,31 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   <!-- 6. آخر الصفحة: الصور → الخاتمة → سطر البوسة → سطر الحب -->
   <section class="foot">
     <div class="foot-photos" id="footPhotos"></div>
-    <div class="closing" id="closing" hidden>
-      <div class="card" id="closingCard"></div>
+
+    <!-- القلب الكبير: الخاتمة مخفية خالص لحد ما يتدوس عليه -->
+    <button class="heart-cta" id="heartCta" aria-label="دوس عشان تشوف الخاتمة">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0%" stop-color="#fdf1d6"/>
+            <stop offset="42%" stop-color="#e6c48c"/>
+            <stop offset="100%" stop-color="#a87e41"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 21.2l-1.5-1.36C5.2 15.1 2 12.2 2 8.6 2 5.6 4.4 3.2 7.4 3.2c1.7 0 3.4.8 4.6 2.1 1.2-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 3.6-3.2 6.5-8.5 11.24L12 21.2z"
+              fill="url(#hg)" stroke="rgba(255,242,214,.55)" stroke-width=".22"/>
+      </svg>
+      <span class="hcta" id="heartCtaText"></span>
+    </button>
+
+    <div id="finale" hidden>
+      <div class="closing" id="closing" hidden>
+        <div class="card" id="closingCard"></div>
+      </div>
+      <p class="foot-kiss" id="footKiss"></p>
+      <p class="foot-line" id="footLine"></p>
+      <div class="foot-note" id="footNote"></div>
     </div>
-    <p class="foot-kiss" id="footKiss"></p>
-    <p class="foot-line" id="footLine"></p>
-    <div class="foot-note" id="footNote"></div>
   </section>
 
 </main>
@@ -707,6 +742,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 <audio id="bgAudio2" preload="none" playsinline></audio>
 <audio id="audio" preload="metadata" playsinline></audio>
 <audio id="extraAudio" preload="none" playsinline></audio>
+<audio id="finaleAudio" preload="none" playsinline></audio>
 <script>
 (function () {
   'use strict';
@@ -778,6 +814,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     el.style.marginInline = (-(padL - 12)) + 'px ' + (-(padR - 12)) + 'px';
     el.style.fontSize = size + 'px';
   }
+
+  window.__fitFoot = function () { fitFooterKiss(); };
 
   function fitFooterKiss() {
     fitOneLine($('#footKiss'), 49, 22);
@@ -1626,7 +1664,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
   /* =========================================================
      10) موسيقى الخلفية + الأغنية التالتة
      ========================================================= */
-  var bgAudio = $('#bgAudio'), bgAudio2 = $('#bgAudio2'), extraAudio = $('#extraAudio');
+  var bgAudio = $('#bgAudio'), bgAudio2 = $('#bgAudio2'), extraAudio = $('#extraAudio'), finaleAudio = $('#finaleAudio');
   var bgSlots = [bgAudio, bgAudio2];   // عنصرين بنبدّل بينهم عشان الانتقال يبقى بدون سكوت
   var bgList = (CONFIG.bgTracks && CONFIG.bgTracks.length ? CONFIG.bgTracks : [CONFIG.bgMusic, CONFIG.bgMusic2])
                  .filter(function (x) { return !!x; });
@@ -1652,7 +1690,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   // لو أكتر من حاجة اشتغلت، نوقف التانية عشان ما يبقاش في صوتين مع بعض
   function solo(keep) {
-    [bgAudio, bgAudio2, audio, extraAudio].forEach(function (el) {
+    [bgAudio, bgAudio2, audio, extraAudio, finaleAudio].forEach(function (el) {
       if (el && el !== keep && !el.paused) { try { el.pause(); } catch (e) {} }
     });
   }
@@ -1773,11 +1811,13 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
       if (!el) return;
       el.addEventListener('play', function () { bgWasPlaying = true; solo(el); });
     });
-    [audio, extraAudio].forEach(function (other) {
+    [audio, extraAudio, finaleAudio].forEach(function (other) {
       if (!other) return;
       var resume = function () {
         setTimeout(function () {
-          if (!bgAnyPlaying() && bgWasPlaying && !document.hidden) bgResume();
+          // بنرجّع الخلفية بس لو مفيش أغنية تانية شغالة (المشغل أو الخاتمة)
+          var busy = [audio, extraAudio, finaleAudio].some(function (x) { return x && x !== other && !x.paused; });
+          if (!bgAnyPlaying() && bgWasPlaying && !document.hidden && !busy) bgResume();
         }, 400);
       };
       other.addEventListener('pause', resume);
@@ -1822,6 +1862,38 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 
   function skyP() {
     return Math.min(1, tapSteps / skySteps());
+  }
+
+  /* =========================================================
+     القلب الكبير: بيفتح الخاتمة (المخفية) ويشغّل أغنية الخاتمة
+     ========================================================= */
+  function startFinaleSong() {
+    var el = finaleAudio, want = (CONFIG.finaleSong || '').trim();
+    if (!el || !want) return;
+    if (el.getAttribute('data-src') !== want) {
+      el.setAttribute('data-src', want);
+      el.src = want;
+      try { el.load(); } catch (e) {}
+    }
+    el.volume = 1;
+    try { el.currentTime = 0; } catch (e) {}
+    var pr = el.play();
+    if (pr && pr.catch) pr.catch(function () {});
+    solo(el);                       // الخلفية بتقف طول ما أغنية الخاتمة شغالة
+  }
+
+  function setupFinale() {
+    var cta = $('#heartCta'), finale = $('#finale'), txt = $('#heartCtaText');
+    if (txt) txt.textContent = CONFIG.heartCta || '';
+    if (!cta || !finale) return;
+    cta.addEventListener('click', function () {
+      try { cta.blur(); } catch (e) {}
+      if (!finale.hidden) return;              // بتتفتح مرة واحدة ومش بتتقفل
+      finale.hidden = false;
+      cta.classList.add('done');
+      if (typeof window.__fitFoot === 'function') { try { window.__fitFoot(); } catch (e) {} }
+      startFinaleSong();
+    });
   }
 
   function setupStar() {
@@ -1880,6 +1952,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     setupAudio();
     setupBg();
     setupStar();
+    setupFinale();
 
     renderSky(0);
     startCounter();
