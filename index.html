@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- build: 2026-12-31 16:26:23 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3, 3-line greeting, scrim, bg stops after letter, messages 1-3 -->
+<!-- build: 2026-12-31 16:27:05 (Africa/Cairo) | 7-digit lock, sliding entry, since 2026-08-25, moon=song3, 3-line greeting, scrim, bg stops after letter, messages 1-4 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="2026-12-31 16:26:23">
+<meta name="build" content="2026-12-31 16:27:05">
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      اقرأ من هنا وعدّل هنا بس. كل الكلام اللي بيظهر في الموقع بيتقرأ من الكائن
@@ -80,6 +80,19 @@ const CONFIG = {
     '',
     'كل عام وأنت أجمل أقداري، وكل عام ونحن معًا،',
     'وأحبك أكثر مما مضى.',
+  ],
+
+  // الرسالة الرابعة (سكشن لوحده بعد التالتة) — كل فقرة بينها سطر فاضي
+  message4: [
+    'إلى حبيبتي، وإلى كل ما أرجوه من العمر.',
+    '',
+    'في اللحظات الأخيرة من هذا العام، حين يستعدّ الزمن لطيّ صفحةٍ أخرى من أعمارنا، أجدني غارقًا في تأمّل نعمة وجودكِ في حياتي، متسائلًا كيف استطاع إنسانٌ واحد أن يجعل لهذا العالم، بكلّ اتساعه، معنى مختلفًا في قلبي.',
+    '',
+    'منذ أن أحببتكِ، لم أعد أنظر إلى العمر على أنّه مجموعة من السنين، بل أصبحت أراه مجموعةً من اللحظات التي أتمنّى أن أقضيها معكِ. لم تعد البدايات تعنيني ما لم تكوني فيها، ولم تعد النهايات تخيفني ما دمْتِ إلى جواري.',
+    '',
+    'أحبّكِ بطريقةٍ تعجز عنها اللغة، وكأنّ في صدري حديثًا خُلق قبل الكلمات، وشعورًا أعمق من أن تحتويه الحروف. وكلّما حاولت أن أصف لكِ مكانتكِ في قلبي، شعرت بأنّني أنتقص من عظمة ما أشعر به تجاهكِ.',
+    '',
+    'وفي هذا العام الجديد، أتمنّى أن أكون لكِ الأمان حين تضيق بكِ الحياة، والسكينة حين يثقل العالم على روحك، والرفيق الذي تستطيعين أن تكوني أمامه على سجيّتك دون خوفٍ أو تردّد. أريد أن أحبّكِ في أيامك المشرقة والمنطفئة، في قوّتك وضعفك، وفي كلّ حالاتك التي قد لا تحبّين فيها نفسك بالقدر الكافي.',
   ],
 
   /* ── النجوم ───────────────────────────────────────────────────────────── */
@@ -263,7 +276,8 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
 /* ---------- letter ---------- */
 .letter{padding-top:14vh;padding-bottom:14vh}
 .letter2{padding-top:4vh;padding-bottom:14vh}
-.letter3{padding-top:2vh;padding-bottom:16vh}
+.letter3{padding-top:2vh;padding-bottom:14vh}
+.letter4{padding-top:2vh;padding-bottom:16vh}
 .card{position:relative;width:100%;max-width:520px;margin:clamp(24px,6vw,38px) auto 0;
   padding:clamp(22px,6.5vw,34px) clamp(18px,5.4vw,30px);border-radius:24px;
   background:linear-gradient(168deg,rgba(56,30,26,.80),rgba(12,8,10,.93));
@@ -488,6 +502,11 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     <div class="card" id="msg3Card"></div>
   </section>
 
+  <!-- 3d. الرسالة الرابعة -->
+  <section class="letter letter4">
+    <div class="card" id="msg4Card"></div>
+  </section>
+
   <!-- 4. النجوم -->
   <section class="stars" id="stars">
     <div class="sticky">
@@ -652,6 +671,7 @@ section{position:relative;display:flex;flex-direction:column;align-items:center;
     buildCard('#letterCard', CONFIG.letter);
     buildCard('#msg2Card', CONFIG.message2);
     buildCard('#msg3Card', CONFIG.message3, true);
+    buildCard('#msg4Card', CONFIG.message4, true);
   }
 
   /* =========================================================
